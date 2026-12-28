@@ -24,7 +24,7 @@ const CONFIG = {
     databaseURL: "https://pusheen-bd411-default-rtdb.firebaseio.com",               // Realtime Database > Datos (la URL de arriba)
     projectId: "pusheen-bd411",
     appId: "1:128509712784:web:c3df92b1fefa781f027b15"
-  }
+  } 	
 };
 </script>
 
@@ -41,7 +41,7 @@ const CONFIG = {
     font: 600 15px/1.35 ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
-  button, input { font: inherit; color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
   button {
     border: 2px solid var(--ink); border-radius: 14px; background: var(--paper);
     padding: 8px 14px; min-height: 42px; cursor: pointer; touch-action: manipulation;
@@ -59,7 +59,7 @@ const CONFIG = {
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
              max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
-  #stage { position: relative; aspect-ratio: 16 / 9; width: min(100vw - 20px, (100dvh - 142px) * 16 / 9); }
+  #stage { position: relative; justify-self: center; aspect-ratio: 16 / 9; width: min(100vw - 20px, (100dvh - 142px) * 16 / 9); }
   #game {
     width: 100%; height: 100%; display: block; border: 3px solid var(--ink); border-radius: 22px;
     background: var(--cream); touch-action: none; user-select: none; -webkit-user-select: none;
@@ -76,6 +76,14 @@ const CONFIG = {
   #emotes button { font-size: 20px; padding: 4px 12px; min-width: 50px; }
   #action { min-width: 210px; }
   #help { font-size: 13px; opacity: .85; }
+  select { border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); padding: 8px 10px; min-height: 42px; cursor: pointer; max-width: 100%; }
+  .coin { display: inline-block; width: 1em; height: 1em; border-radius: 50%; background: var(--amber); border: 2px solid var(--ink); vertical-align: -.12em; flex: none; }
+  #orders { display: none; }
+  #orders div { flex: 1; min-width: 0; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; padding: 6px; text-align: center; font-size: 19px; }
+  #orders s, #orders span { display: block; line-height: 1.3; }
+  #orders s { opacity: .35; }
+  #orders div { display: flex; flex-direction: column; }
+  #orders i { display: block; height: 8px; margin-top: auto; border-radius: 5px; transform-origin: left; }
 
   #toast {
     position: absolute; left: 50%; bottom: 5%; transform: translate(-50%, 8px); max-width: 88%;
@@ -105,8 +113,11 @@ const CONFIG = {
   }
   .role input:checked + .box { border-color: var(--ink); background: #FDE6EB; }
   .role input:focus-visible + .box { outline: 3px solid var(--rose); outline-offset: 2px; }
-  .role canvas { width: 150px; height: 104px; }
+  .role canvas { width: 150px; height: 118px; }
   .role small { font-weight: 500; min-height: 1.4em; }
+  #wardrobe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  #wardrobe select { width: 100%; }
+  #wardrobe span { display: block; margin-bottom: 4px; }
   #lobbyMsg { min-height: 1.4em; margin: 10px 0 0; }
   #enter { width: 100%; font-size: 18px; }
 
@@ -120,6 +131,16 @@ const CONFIG = {
   #setup li { margin-bottom: 8px; }
   pre { background: var(--cream); border: 2px solid var(--tan); border-radius: 12px; padding: 12px; white-space: pre-wrap; font: 500 12.5px/1.45 ui-monospace, Consolas, monospace; margin: 8px 0; }
   code { font: 600 .92em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  #shop { width: min(780px, calc(100vw - 24px)); padding: 0; }
+  #shop header { position: sticky; top: 0; z-index: 1; background: var(--paper); display: flex; align-items: center; gap: 12px; padding: 16px 20px 10px; border-bottom: 2px solid var(--tan); }
+  #shop header h2 { margin: 0; flex: 1; }
+  #shop .body { padding: 14px 20px 20px; }
+  #shop h3 { margin: 6px 0 10px; font-size: 17px; }
+  #shopMsg { min-height: 1.4em; margin: 0; }
+  .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .good { border: 2px solid var(--tan); border-radius: 16px; background: var(--cream); padding: 8px; display: grid; justify-items: center; gap: 6px; text-align: center; }
+  .good canvas { width: 112px; height: 92px; }
+  .good button { width: 100%; padding: 6px; }
   #final { text-align: center; }
   #final canvas { width: min(300px, 100%); aspect-ratio: 300 / 130; }
   #note { font-size: 21px; line-height: 1.4; font-weight: 600; text-wrap: balance; margin-bottom: 18px; }
@@ -132,12 +153,19 @@ const CONFIG = {
     .bar button { padding: 4px 6px; min-height: 40px; }
     .pill { padding: 0; }
     .grow, #help { display: none; }
+    .bar button, .bar select { min-height: 36px; font-size: 12px; }
+    .bar select { padding: 2px 4px; }
+    #shop { max-height: calc(100dvh - 12px); }
     #emotes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     #emotes button { min-width: 0; min-height: 44px; padding: 0; }
     #action { min-width: 0; flex: 1; font-size: 14px; }
     #footer { justify-content: stretch; }
   }
+  /* La barra superior ocupa dos filas */
+  @media (max-width: 1190px) and (min-height: 501px) { #stage { width: min(100vw - 20px, (100dvh - 194px) * 16 / 9); } }
   @media (max-width: 700px) and (orientation: portrait) {
+    #orders { display: flex; gap: 8px; height: 104px; }
+    #app { width: 100%; grid-template-columns: minmax(0, 1fr); }
     #help { order: 3; width: 100%; }
     #action { flex: 1; min-width: 100%; min-height: 64px; order: 2; font-size: 18px; }
     #emotes { width: 100%; }
@@ -154,7 +182,11 @@ const CONFIG = {
     <span class="pill">Sala <strong id="room"></strong></span>
     <span class="pill" role="status"><i class="dot" id="dot"></i><span id="status">Conectando…</span></span>
     <span class="pill">❤️ <strong id="hearts">0 / 0</strong></span>
+    <span class="pill" title="Bote común"><i class="coin"></i><strong id="coins">0</strong></span>
+    <span class="pill" title="Clientes enojados y racha">😾 <strong id="angry">0</strong> · Racha <strong id="streak">0</strong></span>
     <span class="grow"></span>
+    <select id="mode" aria-label="Dificultad de la sala"></select>
+    <button id="openShop">Tienda</button>
     <button id="copy" class="main">Copiar link</button>
     <button id="reset">Reiniciar sala</button>
     <button id="leave">Salir</button>
@@ -164,6 +196,8 @@ const CONFIG = {
     <canvas id="game" aria-label="Café de gatitos. Muévete con WASD o flechas e interactúa con E o espacio."></canvas>
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
+
+  <div id="orders" aria-label="Pedidos"></div>
 
   <footer class="bar" id="footer">
     <div id="emotes" role="group" aria-label="Emotes"></div>
@@ -185,6 +219,7 @@ const CONFIG = {
       <label class="role"><input type="radio" name="role" value="yo">
         <span class="box"><canvas data-cat="yo"></canvas><strong data-name="yo"></strong><small data-busy="yo"></small></span></label>
     </fieldset>
+    <div id="wardrobe"></div>
     <button class="main" id="enter">Entrar al café</button>
     <p id="lobbyMsg" role="alert"></p>
   </form>
@@ -202,10 +237,20 @@ const CONFIG = {
   </ol>
 </dialog>
 
+<dialog id="shop" tabindex="-1" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Tienda del Café</h2><span><i class="coin"></i> <strong id="shopCoins">0</strong></span><button id="closeShop">Cerrar</button></header>
+  <div class="body">
+    <p id="shopMsg" role="status"></p>
+    <h3>Para el café</h3><div class="goods" id="goodsDecor"></div>
+    <h3>Para los gatitos</h3><div class="goods" id="goodsCosmetics"></div>
+  </div>
+</dialog>
+
 <dialog id="final" tabindex="-1">
   <canvas id="finalCats"></canvas>
   <h2 id="finalTitle"></h2>
   <p id="note"></p>
+  <p id="finalStats"></p>
   <button class="main" id="again">Jugar otra vez</button>
 </dialog>
 
@@ -217,6 +262,36 @@ const SDK = "https://www.gstatic.com/firebasejs/12.6.0/";
 const ROLES = ["novia", "yo"];
 const NAMES = { novia: CONFIG.nameNovia, yo: CONFIG.nameYo };
 const ITEMS = { te: { e: "🍵", n: "Té" }, cafe: { e: "☕", n: "Café" }, dona: { e: "🍩", n: "Dona" } };
+const EXTRAS = { leche: { e: "🥛", n: "Leche" }, fresa: { e: "🍓", n: "Fresa" } };
+/* Una receta es "base" o "base+extra+extra". Cada grupo se desbloquea con el nivel (1, 2 y 3 pasos). */
+const RECIPES = [
+  ["te", "cafe", "dona"],
+  ["te+leche", "cafe+leche", "dona+fresa", "te+fresa"],
+  ["cafe+leche+fresa", "te+leche+fresa", "dona+leche+fresa"]
+];
+/* patience en ms · max = clientes a la vez por nivel · gap = pausa entre llegadas */
+const MODES = {
+  tranquilo: { n: "Tranquilo", patience: 100000, max: [1, 1, 2, 2], gap: 14000, pay: 1 },
+  normal: { n: "Normal", patience: 65000, max: [1, 2, 2, 3], gap: 10000, pay: 1.25 },
+  caos: { n: "Caos", patience: 48000, max: [2, 2, 3, 3], gap: 6000, pay: 1.5 }
+};
+const TRIPLE = [0, .25, .5, .7];   // probabilidad de un pedido de 3 cosas por nivel
+const LEAVE_MS = 2100;             // duración de la salida enojada
+const TICK_MS = 5000;              // cada cuánto se marca que la partida sigue viva
+const GAP_MS = 12000;              // sin marcas en este lapso = nadie jugaba: no se cobra paciencia
+const DECOR = {
+  mesita: { n: "Mesita", price: 40 }, sillas: { n: "Sillas", price: 35, needs: "mesita" },
+  mesita2: { n: "Segunda mesita", price: 60, needs: "mesita" }, plantas: { n: "Plantas grandes", price: 30 },
+  lamparas: { n: "Lámparas", price: 45 }, cuadro: { n: "Cuadro", price: 25 }, alfombra: { n: "Alfombra de corazones", price: 50 }
+};
+const SLOT_NAMES = { hat: "Gorro", scarf: "Cuello", color: "Color" };
+const COSMETICS = {   // price 0 = gratis desde el principio
+  flor: { slot: "hat", n: "Florecita", price: 0 }, lazo: { slot: "hat", n: "Moño", price: 20 },
+  lana: { slot: "hat", n: "Gorro de lana", price: 30 }, chef: { slot: "hat", n: "Gorro de chef", price: 45 }, corona: { slot: "hat", n: "Corona", price: 90 },
+  bufanda: { slot: "scarf", n: "Bufanda rosa", price: 0 }, bufandaVerde: { slot: "scarf", n: "Bufanda verde", price: 20 }, corbatin: { slot: "scarf", n: "Corbatín", price: 30 },
+  miel: { slot: "color", n: "Miel", price: 40 }, lavanda: { slot: "color", n: "Lavanda", price: 40 }, menta: { slot: "color", n: "Menta", price: 40 }
+};
+const VERSION = 2;
 const EMOTES = ["❤️", "☕", "🍓", "✨"];
 const GOAL = Math.max(1, CONFIG.goalHearts | 0);
 const SEND_MS = 55;          // con el redondeo a frames quedan ~15-18 envíos por segundo
@@ -237,29 +312,92 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const cleanRoom = s => String(s || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const any = list => list[Math.floor(Math.random() * list.length)];
+const baseOf = code => code.split("+")[0];
+const extrasOf = code => code.split("+").slice(1);
+const isItem = code => typeof code === "string" && Object.hasOwn(ITEMS, baseOf(code)) && extrasOf(code).every(x => Object.hasOwn(EXTRAS, x));
+const addExtra = (code, x) => [baseOf(code), ...Object.keys(EXTRAS).filter(k => k === x || extrasOf(code).includes(k))].join("+");
+const face = code => ITEMS[baseOf(code)].e + extrasOf(code).map(x => EXTRAS[x].e).join("");
 
 /* ============================================================
    Reglas del café (funciones puras; corren dentro de la transacción)
    ============================================================ */
-function newOrder(prev) {
-  const ids = Object.keys(ITEMS), pick = () => ids[Math.floor(Math.random() * ids.length)];
-  const key = o => o.map(i => i.item).sort().join();
-  let next;
-  do next = [pick(), pick()].map(item => ({ item, by: "", at: 0 })); while (prev && key(prev) === key(next));
-  return next;
-}
-const freshCafe = () => ({ order: newOrder(), counter: ["", "", "", ""], hearts: 0, lastDeliverAt: 0, lastCombo: false, rev: 0, ops: {} });
+const levelOf = c => Math.min(c.mode === "tranquilo" ? 2 : 3, Math.floor(c.hearts / Math.max(1, GOAL * .3)));
+const clockOf = (c, now) => c.pausedAt || now;                 // reloj de paciencia: se congela en pausa
+const patienceLeft = (q, clock) => clamp(1 - (clock - q.spawnedAt) / q.patienceMs, 0, 1);
+const waitingIn = c => c.customers.filter(q => q && q.state === "waiting");
 
-function normalizeCafe(raw) {
-  if (!raw) return freshCafe();
-  const c = JSON.parse(JSON.stringify(raw));
-  const order = Object.values(c.order || {}).filter(o => o && ITEMS[o.item]);
-  return {
-    order: order.length === 2 ? order.map(o => ({ item: o.item, by: o.by || "", at: o.at || 0 })) : newOrder(),
-    counter: [0, 1, 2, 3].map(i => (c.counter && ITEMS[c.counter[i]] ? c.counter[i] : "")),
-    hearts: c.hearts || 0, lastDeliverAt: c.lastDeliverAt || 0, lastCombo: !!c.lastCombo,
-    rev: c.rev || 0, ops: c.ops || {}
+function spawnCustomer(c, now) {
+  const free = [0, 1, 2].filter(i => !c.customers[i]);
+  if (!free.length) return;
+  const lv = levelOf(c), m = MODES[c.mode], clock = clockOf(c, now);
+  const n = Math.random() < TRIPLE[lv] ? 3 : 2;
+  const order = Array.from({ length: n }, () => ({ item: any(RECIPES[Math.floor(Math.random() * Math.min(RECIPES.length, lv + 1))]), by: "", at: 0 }));
+  c.customers[any(free)] = {
+    id: uid(), look: Math.floor(Math.random() * 3), state: "waiting", leftAt: 0, order,
+    spawnedAt: clock, patienceMs: Math.round(m.patience * (1 - .06 * lv) * (n === 3 ? 1.15 : 1))
   };
+  c.nextSpawnAt = clock + m.gap;
+}
+function newRound(c, now) {
+  Object.assign(c, { customers: ["", "", ""], counter: ["", "", "", ""], hearts: 0, angry: 0, streak: 0, lastDeliverAt: 0, lastCombo: false, lastPay: 0,
+    nextSpawnAt: 0, tickAt: now, pausedAt: c.pausedAt ? now : 0 });
+  spawnCustomer(c, now);
+}
+function freshCafe(now) {
+  const c = { mode: "normal", coins: 0, ownedDecor: {}, ownedCosmetics: {}, rev: 0, round: 0, ops: {}, pausedAt: now };
+  newRound(c, now);
+  return c;
+}
+
+/* Completa lo que falte: también acepta salas creadas con la versión anterior. */
+function normalizeCafe(raw, now) {
+  if (!raw) return freshCafe(now);
+  const c = JSON.parse(JSON.stringify(raw)), num = v => (Number.isFinite(v) ? v : 0);
+  const owned = (o, list) => Object.fromEntries(Object.keys(o || {}).filter(k => Object.hasOwn(list, k) && o[k]).map(k => [k, true]));
+  const customer = q => {
+    const order = Object.values(q?.order || {}).filter(o => isItem(o?.item)).map(o => ({ item: o.item, by: o.by || "", at: num(o.at) }));
+    if (!q?.id || !order.length || !(q.patienceMs > 0)) return "";
+    return { id: q.id, look: num(q.look), state: q.state === "angryLeaving" ? "angryLeaving" : "waiting", leftAt: num(q.leftAt), order, spawnedAt: num(q.spawnedAt), patienceMs: q.patienceMs };
+  };
+  return {
+    mode: Object.hasOwn(MODES, c.mode ?? "") ? c.mode : "normal", coins: Math.max(0, num(c.coins)),
+    ownedDecor: owned(c.ownedDecor, DECOR), ownedCosmetics: owned(c.ownedCosmetics, COSMETICS),
+    customers: [0, 1, 2].map(i => customer(c.customers?.[i])),
+    counter: [0, 1, 2, 3].map(i => (isItem(c.counter?.[i]) ? c.counter[i] : "")),
+    hearts: num(c.hearts), angry: num(c.angry), streak: num(c.streak), lastDeliverAt: num(c.lastDeliverAt), lastCombo: !!c.lastCombo, lastPay: num(c.lastPay),
+    nextSpawnAt: num(c.nextSpawnAt), tickAt: num(c.tickAt), pausedAt: num(c.pausedAt),
+    rev: num(c.rev), round: num(c.round), ops: c.ops || {}
+  };
+}
+
+/* Avanza clientes según los timestamps compartidos. Devuelve true si algo cambió.
+   Cada cliente pasa de "waiting" a "angryLeaving" una sola vez: si los dos dispositivos
+   lo intentan, la segunda transacción ya lo encuentra cambiado y se cancela. */
+function advance(c, now, together) {
+  if (c.hearts >= GOAL) return false;
+  let changed = false;
+  const shift = ms => { for (const q of waitingIn(c)) q.spawnedAt += ms; c.nextSpawnAt += ms; changed = true; };
+  if (!c.pausedAt && c.tickAt && now - c.tickAt > GAP_MS) shift(now - c.tickAt);
+  if (together && c.pausedAt) { shift(Math.max(0, now - c.pausedAt)); c.pausedAt = 0; }
+  else if (!together && !c.pausedAt) { c.pausedAt = now; changed = true; }
+  const clock = clockOf(c, now);
+  c.customers.forEach((q, i) => {
+    if (!q) return;
+    if (q.state === "waiting" && clock >= q.spawnedAt + q.patienceMs) {
+      q.state = "angryLeaving"; q.leftAt = now; c.angry++; c.streak = 0; changed = true;
+    } else if (q.state === "angryLeaving" && now >= q.leftAt + LEAVE_MS) {
+      c.customers[i] = ""; c.nextSpawnAt = Math.max(c.nextSpawnAt, clock + 1500); changed = true;
+      if (!waitingIn(c).length) c.nextSpawnAt = clock + 1500;
+    }
+  });
+  const waiting = waitingIn(c).length;
+  if (waiting < MODES[c.mode].max[levelOf(c)] && c.customers.includes("") && (clock >= c.nextSpawnAt || (c.pausedAt && !waiting))) {
+    spawnCustomer(c, now); changed = true;
+  }
+  if (!changed && (c.pausedAt || now - c.tickAt <= TICK_MS)) return false;
+  c.tickAt = now;
+  return true;
 }
 
 /* Cada operación devuelve { ok, got } o { ok:false, why } y modifica `c`. */
@@ -276,23 +414,43 @@ const Ops = {
     c.counter[slot] = "";
     return { ok: true, got: item };
   },
-  deliver: (item, role, now) => c => {
+  deliver: (item, role, now, id) => c => {
     if (c.hearts >= GOAL) return { ok: false, why: "¡Ya completaron todos los pedidos!" };
-    const line = c.order.find(o => !o.by && o.item === item);
-    if (!line) return { ok: false, why: "Eso no está en el pedido. Puedes dejarlo en la barra" };
+    const i = c.customers.findIndex(q => q && q.id === id), q = c.customers[i];
+    if (!q || q.state !== "waiting") return { ok: false, why: "Ese cliente ya se fue" };
+    const line = q.order.find(o => !o.by && o.item === item);
+    if (!line) return { ok: false, why: "No pidió eso. Puedes dejarlo en la barra" };
     line.by = role; line.at = now; c.lastDeliverAt = now;
-    if (c.order.every(o => o.by)) {
-      const [a, b] = c.order;
-      c.lastCombo = a.by !== b.by && Math.abs(a.at - b.at) <= COMBO_MS;
-      c.hearts++;
-      c.order = newOrder(c.order);
+    if (q.order.every(o => o.by)) {
+      const by = [...q.order].sort((a, b) => a.at - b.at), clock = clockOf(c, now);
+      c.lastCombo = by.some((o, k) => k && o.by !== by[k - 1].by && o.at - by[k - 1].at <= COMBO_MS);
+      const price = q.order.reduce((s, o) => s + 4 + 2 * extrasOf(o.item).length, 0);
+      const tip = Math.round(6 * patienceLeft(q, clock)) + Math.min(5, c.streak) + (c.lastCombo ? 5 : 0);
+      c.lastPay = Math.round((price + tip) * MODES[c.mode].pay);
+      c.coins += c.lastPay; c.hearts++; c.streak++;
+      c.customers[i] = "";
+      if (c.hearts >= GOAL) c.customers = ["", "", ""];
+      c.nextSpawnAt = Math.min(c.nextSpawnAt, clock + (waitingIn(c).length ? 3500 : 1200));
     }
     return { ok: true, got: "" };
   },
-  reset: onlyIfDone => c => {
+  buy: (kind, id) => c => {
+    const good = (kind === "decor" ? DECOR : COSMETICS)[id], owned = kind === "decor" ? c.ownedDecor : c.ownedCosmetics;
+    if (owned[id]) return { ok: false, why: "Ya es de ustedes" };
+    if (good.needs && !owned[good.needs]) return { ok: false, why: `Primero necesitan: ${DECOR[good.needs].n}` };
+    if (c.coins < good.price) return { ok: false, why: `Faltan ${good.price - c.coins} monedas` };
+    c.coins -= good.price; owned[id] = true;
+    return { ok: true, got: "" };
+  },
+  mode: mode => c => {
+    if (c.mode === mode) return { ok: false, why: "" };
+    c.mode = mode;
+    return { ok: true, got: "" };
+  },
+  tick: (now, together) => c => (advance(c, now(), together) ? { ok: true, got: "" } : { ok: false, why: "" }),
+  reset: (onlyIfDone, now) => c => {        // el bote y las compras se conservan
     if (onlyIfDone && c.hearts < GOAL) return { ok: false, why: "" };
-    const { ops, rev } = c;
-    Object.assign(c, freshCafe(), { ops, rev });
+    newRound(c, now); c.round++;
     return { ok: true, got: "" };
   }
 };
@@ -354,23 +512,24 @@ class FirebaseRealtimeAdapter {
   }
 
   ensureCafe(room) {
-    return this.f.runTransaction(this.ref(room, "cafe"), cur => (cur ? undefined : freshCafe()), { applyLocally: false });
+    return this.f.runTransaction(this.ref(room, "cafe"), cur => (cur ? undefined : freshCafe(this.now())), { applyLocally: false });
   }
 
-  /* Transacción idempotente: cada acción lleva un id guardado en cafe/ops/{role}.
+  /* Transacción idempotente: cada acción lleva un id guardado en cafe/ops/{canal}. Hay un canal
+     por rol y tipo (manos, tienda, reloj) para que una acción no borre el id de otra en curso.
      Si el Wi-Fi cae justo al confirmar, se reintenta sin aplicar dos veces. */
-  async cafeOp(room, role, mutate) {
+  async cafeOp(room, channel, mutate) {
     const id = uid(), ref = this.ref(room, "cafe");
     for (;;) {
       await this.whenConnected();
       let out;
       try {
         await this.f.runTransaction(ref, cur => {
-          const c = normalizeCafe(cur), done = c.ops[role];
+          const c = normalizeCafe(cur, this.now()), done = c.ops[channel];
           if (done && done.id === id) { out = { ok: true, got: done.got || "" }; return undefined; }
           out = mutate(c);
           if (!out.ok) return undefined;
-          c.ops[role] = { id, got: out.got };
+          c.ops[channel] = { id, got: out.got };
           c.rev++;
           return c;
         }, { applyLocally: false });
@@ -391,22 +550,44 @@ try { sid = sessionStorage.getItem("cafe-sid"); if (!sid) sessionStorage.setItem
 
 let net = null, session = null, cafe = null, busy = false, everConnected = false;
 let me = null, mate = null, roomPlayers = {}, unwatchLobby = null;
+let lostAt = 0, ticking = false, dueSince = 0, uiBusy = false, happy = [], roomOwned = {};
 const keys = new Set();
 let stick = null, particles = [];
 
 const SPAWN = { novia: { x: 230, y: 480 }, yo: { x: 730, y: 480 } };
 const canSend = () => !!(net?.connected && session?.claimed);
 const isOnline = p => !!p?.lastSeen && net.now() - p.lastSeen < STALE_MS;
-const publicMe = () => ({ x: Math.round(me.x), y: Math.round(me.y), holding: me.holding, emote: me.emote, emoteUntil: me.emoteUntil });
+const publicMe = () => ({ x: Math.round(me.x), y: Math.round(me.y), holding: me.holding, emote: me.emote, emoteUntil: me.emoteUntil, cosmetics: me.cosmetics, v: VERSION });
 
 function readPlayer(p, role) {
   return {
     x: Number.isFinite(p?.x) ? clamp(p.x, 45, 915) : SPAWN[role].x,
     y: Number.isFinite(p?.y) ? clamp(p.y, 258, 520) : SPAWN[role].y,
-    holding: ITEMS[p?.holding] ? p.holding : "",
+    holding: isItem(p?.holding) ? p.holding : "",
     emote: EMOTES.includes(p?.emote) ? p.emote : "",
-    emoteUntil: p?.emoteUntil || 0
+    emoteUntil: p?.emoteUntil || 0,
+    cosmetics: cleanLook(p?.cosmetics)
   };
+}
+
+/* Cosméticos: la elección vive en localStorage (por gatito) y se publica en players/{role}/cosmetics.
+   Lo que la sala aún no compró se guarda, pero no se muestra. */
+function cleanLook(look, owned) {
+  return Object.fromEntries(Object.keys(SLOT_NAMES).map(slot => {
+    const id = look?.[slot], c = Object.hasOwn(COSMETICS, id ?? "") ? COSMETICS[id] : null;
+    return [slot, c && c.slot === slot && (!owned || !c.price || owned[id]) ? id : ""];
+  }));
+}
+function savedLook(role) {
+  try { return cleanLook(JSON.parse(localStorage.getItem("cafe-look-" + role))); } catch { return cleanLook(null); }
+}
+function saveLook(role, slot, id) {
+  try { localStorage.setItem("cafe-look-" + role, JSON.stringify({ ...savedLook(role), [slot]: id })); return true; } catch { return false; }
+}
+function publishLook() {
+  const next = cleanLook(savedLook(session.role), cafe?.ownedCosmetics || roomOwned);
+  if (JSON.stringify(next) === JSON.stringify(me.cosmetics)) return;
+  me.cosmetics = next; push({ cosmetics: next });
 }
 
 function push(patch) {
@@ -423,10 +604,12 @@ function fail(e) {
    Sesión: entrar, ocupar rol, reconectar, salir
    ============================================================ */
 function enterRoom(room, role) {
+  const owned = room === cleanRoom($("roomInput").value) ? roomOwned : {};
   unwatchLobby?.(); unwatchLobby = null;
   session = { room, role, claimed: false, claiming: false, first: true, unsubs: [], beatAt: 0 };
   me = { ...readPlayer(null, role), face: role === "novia" ? 1 : -1, moving: false, sentX: 0, sentY: 0, sentAt: 0 };
-  mate = null; cafe = null; busy = false; particles = [];
+  me.cosmetics = cleanLook(savedLook(role), owned);
+  mate = null; cafe = null; busy = uiBusy = false; particles = []; happy = []; dueSince = 0;
   const url = new URL(location.href);
   url.search = new URLSearchParams({ room, role });
   try { history.replaceState(null, "", url); } catch { /* file:// */ }
@@ -444,7 +627,7 @@ async function claimRole() {
   s.claiming = true;
   let player, epoch = s.epoch;
   try {
-    player = await net.claim(s.room, s.role, sid, cur => (s.first ? readPlayer(cur, s.role) : publicMe()));
+    player = await net.claim(s.room, s.role, sid, cur => (s.first ? { ...readPlayer(cur, s.role), cosmetics: me.cosmetics, v: VERSION } : publicMe()));
   } catch (e) {
     s.claiming = false;
     if (session !== s) return;
@@ -455,7 +638,7 @@ async function claimRole() {
   if (session !== s) { if (player) net.release(s.room, s.role, true); return; }
   if (!player) return backToLobby(`${NAMES[s.role]} ya está jugando en otro dispositivo. Elige al otro gatito o espera unos segundos.`);
   if (epoch !== s.epoch) { claimRole(); return; }
-  s.claimed = true; s.beatAt = 0;
+  s.claimed = true; s.beatAt = 0; s.readyAt = performance.now() + 1500;
   if (s.first) {
     s.first = false;
     Object.assign(me, readPlayer(player, s.role));
@@ -471,7 +654,7 @@ async function claimRole() {
 }
 
 function onConnection(on) {
-  if (on) everConnected = true;
+  if (on) everConnected = true; else lostAt = net.now();
   if (session) { session.epoch = (session.epoch || 0) + 1; session.claimed = false; if (on) claimRole(); }
   renderHud(); renderLobby();
 }
@@ -492,21 +675,36 @@ function onMate(p) {
     mate.buf.push({ t, x: next.x, y: next.y });
     if (mate.buf.length > 30) mate.buf.splice(0, mate.buf.length - 30);
   }
-  mate.holding = next.holding; mate.emote = next.emote; mate.emoteUntil = next.emoteUntil; mate.lastSeen = p.lastSeen;
+  if (!(p.v >= VERSION) && isOnline(p) && !session.warned) { session.warned = true; toast("Tu pareja tiene la versión anterior. Pídele que recargue la página"); }
+  mate.cosmetics = next.cosmetics; mate.holding = next.holding; mate.emote = next.emote; mate.emoteUntil = next.emoteUntil; mate.lastSeen = p.lastSeen;
   renderHud();
 }
 
 function onCafe(raw) {
   if (!raw) { cafe = null; net.ensureCafe(session.room).catch(e => { if (!/disconnect/i.test(e?.message)) fail(e); }); return; }
   const prev = cafe;
-  cafe = normalizeCafe(raw);
-  if (prev && cafe.hearts > prev.hearts) {
-    burst(810, 150, cafe.lastCombo ? 26 : 12);
-    toast(cafe.lastCombo ? "¡Combo de pareja! ❤️ +1" : "Pedido completo ❤️ +1", true);
-  } else if (prev && cafe.hearts < prev.hearts) {
+  cafe = normalizeCafe(raw, net.now());
+  publishLook();
+  if (prev && cafe.round !== prev.round) {
     me.holding = ""; push({ holding: "" });
-    toast("Sala reiniciada. ¡A cocinar!");
+    toast("¡Empieza una nueva ronda!");
+  } else if (prev) {
+    if (cafe.hearts > prev.hearts) {
+      prev.customers.forEach((q, i) => {
+        if (!q || q.state !== "waiting" || cafe.customers[i]?.id === q.id || (cafe.hearts >= GOAL && q.order.filter(o => !o.by).length > 1)) return;
+        happy.push({ x: SEATS[i], look: q.look, t0: performance.now() });
+        burst(SEATS[i], 130, cafe.lastCombo ? 26 : 12);
+      });
+      toast(`${cafe.lastCombo ? "¡Combo de pareja!" : "Pedido completo"} ❤️ +1 · +${cafe.lastPay} monedas`, true);
+    } else if (cafe.angry > prev.angry) {
+      toast(prev.streak ? `¡Se fue enojado! 😾 Racha de ${prev.streak} rota` : "¡Se fue enojado! 😾");
+    }
+    for (const [list, key] of [[DECOR, "ownedDecor"], [COSMETICS, "ownedCosmetics"]]) {
+      const bought = Object.keys(cafe[key]).find(id => !prev[key][id]);
+      if (bought) toast(`Nuevo en el café: ${list[bought].n}`, true);
+    }
   }
+  if ($("shop").open) renderShop();
   if (cafe.hearts >= GOAL) openFinal(); else if ($("final").open) $("final").close();
   renderHud();
 }
@@ -522,20 +720,27 @@ function backToLobby(msg = "", markGone = true) {
   }
   keys.clear(); stick = null;
   if ($("final").open) $("final").close();
+  if ($("shop").open) $("shop").close();
   $("lobby").hidden = false;
   $("lobbyMsg").textContent = msg;
   watchLobby();
 }
 
 function watchLobby() {
-  unwatchLobby?.(); unwatchLobby = null; roomPlayers = {};
+  unwatchLobby?.(); unwatchLobby = null; roomPlayers = {}; roomOwned = {};
   const room = cleanRoom($("roomInput").value);
   if (net?.f && room.length >= 4) {
-    unwatchLobby = net.watch(room, "players", v => { roomPlayers = v || {}; renderLobby(); }, e => {
+    const denied = e => {
       console.error(e);
       $("lobbyMsg").textContent = "Firebase rechazó el acceso. Revisa que las reglas de Realtime Database estén publicadas.";
-    });
+    };
+    const offs = [
+      net.watch(room, "players", v => { roomPlayers = v || {}; renderLobby(); renderWardrobe(); }, denied),
+      net.watch(room, "cafe/ownedCosmetics", v => { roomOwned = v || {}; renderWardrobe(); }, denied)
+    ];
+    unwatchLobby = () => offs.forEach(off => off());
   }
+  renderWardrobe();
   renderLobby();
 }
 
@@ -553,10 +758,19 @@ function beat() {
 /* ============================================================
    Acciones
    ============================================================ */
-const STATIONS = [{ item: "te", x: 90 }, { item: "cafe", x: 185 }, { item: "dona", x: 280 }];
+const STATIONS = [
+  { item: "te", x: 76 }, { item: "cafe", x: 148 }, { item: "dona", x: 220 }, { extra: "leche", x: 292 }, { extra: "fresa", x: 364 }
+];
+const SEATS = [625, 740, 855];                        // clientes frente a "Entregar"
 const SLOTS = [370, 443, 517, 590];
 const BAR = { x1: 296, x2: 664, y1: 328, y2: 432 };   // zona sólida (posición de los pies)
-const DELIVER = { x1: 715, x2: 905, y: 312 };
+const TABLES = [["mesita", 150], ["mesita2", 810]];
+
+/* Muebles sólidos: dejan pasillos libres hacia la barra, Preparar y Entregar */
+function solids() {
+  const d = cafe?.ownedDecor || {}, half = d.sillas ? 72 : 52;
+  return [BAR, ...TABLES.filter(([id]) => d[id]).map(([, x]) => ({ x1: x - half, x2: x + half, y1: 362, y2: 436 }))];
+}
 
 function findTarget() {
   if (!me || !cafe) return null;
@@ -567,17 +781,22 @@ function findTarget() {
     if (holding) {
       const free = near.find(i => !cafe.counter[i]);
       const slot = free ?? near[0];
-      return { kind: "put", slot, px: SLOTS[slot], py: 292, label: free === undefined ? `Cambiar por ${ITEMS[cafe.counter[slot]].e}` : `Dejar ${ITEMS[holding].e} en la barra` };
+      return { kind: "put", slot, px: SLOTS[slot], py: 292, label: free === undefined ? `Cambiar por ${face(cafe.counter[slot])}` : `Dejar ${face(holding)} en la barra` };
     }
     const slot = near.find(i => cafe.counter[i]);
     if (slot === undefined) return null;
-    return { kind: "take", slot, item: cafe.counter[slot], px: SLOTS[slot], py: 292, label: `Tomar ${ITEMS[cafe.counter[slot]].e} de la barra` };
+    return { kind: "take", slot, item: cafe.counter[slot], px: SLOTS[slot], py: 292, label: `Tomar ${face(cafe.counter[slot])} de la barra` };
   }
   if (y < 312) {
-    const s = STATIONS.find(s => Math.abs(s.x - x) < 47.5);
-    if (s) return { kind: "make", item: s.item, px: s.x, py: 116, label: holding === s.item ? `Guardar ${ITEMS[s.item].e}` : `Preparar ${ITEMS[s.item].e}` };
+    const s = STATIONS.find(s => Math.abs(s.x - x) <= 36);
+    if (s?.extra) return { kind: "extra", extra: s.extra, px: s.x, py: 116, label: `Añadir ${EXTRAS[s.extra].e}` };
+    if (s) return { kind: "make", item: s.item, px: s.x, py: 116, label: holding && baseOf(holding) === s.item ? `Guardar ${face(holding)}` : `Preparar ${ITEMS[s.item].e}` };
+    if (holding) {
+      const near = cafe.customers.map((q, i) => ({ q, i, d: Math.abs(SEATS[i] - x) })).filter(o => o.q && o.q.state === "waiting" && o.d < 80).sort((a, b) => a.d - b.d);
+      const hit = near.find(o => o.q.order.some(l => !l.by && l.item === holding)) || near[0];   // primero quien sí lo pidió
+      if (hit) return { kind: "deliver", id: hit.q.id, px: SEATS[hit.i], py: 182, label: `Entregar ${face(holding)}` };
+    }
   }
-  if (holding && x > DELIVER.x1 && x < DELIVER.x2 && y < DELIVER.y) return { kind: "deliver", px: 762, py: 140, label: `Entregar ${ITEMS[holding].e}` };
   return null;
 }
 
@@ -587,12 +806,18 @@ async function interact() {
   const s = session, t = findTarget();
   if (!t) return toast(me.holding ? "Acércate a la barra o a Entregar" : "Acércate a Preparar o a la barra");
   if (t.kind === "make") {
-    me.holding = me.holding === t.item ? "" : t.item;
+    me.holding = me.holding && baseOf(me.holding) === t.item ? "" : t.item;
+    return push({ holding: me.holding });
+  }
+  if (t.kind === "extra") {
+    if (!me.holding) return toast("Primero prepara un té, un café o una dona");
+    if (extrasOf(me.holding).includes(t.extra)) return toast(`Ya tiene ${EXTRAS[t.extra].n.toLowerCase()}`);
+    me.holding = addExtra(me.holding, t.extra);
     return push({ holding: me.holding });
   }
   const op = t.kind === "put" ? Ops.put(me.holding, t.slot)
     : t.kind === "take" ? Ops.take(t.item, t.slot)
-    : Ops.deliver(me.holding, s.role, net.now());
+    : Ops.deliver(me.holding, s.role, net.now(), t.id);
   busy = true;
   try {
     const r = await net.cafeOp(s.room, s.role, op);
@@ -611,13 +836,29 @@ function sendEmote(i) {
   push({ emote: me.emote, emoteUntil: me.emoteUntil });
 }
 
-async function resetRoom(onlyIfDone) {
-  if (!canSend()) return toast("Sin conexión. En cuanto vuelva, seguimos");
+/* Tienda, dificultad y reinicio: una a la vez, en su propio canal de ops */
+async function roomOp(op) {
+  if (!canSend()) { toast("Sin conexión. En cuanto vuelva, seguimos"); return { ok: false, why: "Sin conexión" }; }
+  if (uiBusy) return { ok: false, why: "" };
   const s = session;
-  try {
-    const r = await net.cafeOp(s.room, s.role, Ops.reset(onlyIfDone));
-    if (session === s && r.ok && me.holding) { me.holding = ""; push({ holding: "" }); }
-  } catch (e) { if (session === s) fail(e); }
+  uiBusy = true;
+  try { return await net.cafeOp(s.room, s.role + "_ui", op); }
+  catch (e) { if (session === s) fail(e); return { ok: false, why: "No se pudo completar" }; }
+  finally { if (session === s) uiBusy = false; }
+}
+const resetRoom = onlyIfDone => roomOp(Ops.reset(onlyIfDone, net.now()));
+
+/* Reloj compartido: "novia" lo mueve y "yo" solo interviene si nadie lo hizo en 1.2 s */
+async function tick() {
+  if (!canSend() || !cafe || ticking || performance.now() < session.readyAt) return;
+  const s = session, together = isOnline(mate);
+  if (!advance(JSON.parse(JSON.stringify(cafe)), net.now(), together)) { dueSince = 0; return; }
+  dueSince ||= performance.now();
+  if (together && s.role === "yo" && performance.now() - dueSince < 1200) return;
+  ticking = true;
+  try { await net.cafeOp(s.room, s.role + "_reloj", Ops.tick(() => net.now(), together)); }
+  catch (e) { if (session === s) fail(e); }
+  finally { ticking = false; dueSince = 0; }
 }
 
 /* ============================================================
@@ -641,6 +882,100 @@ function renderHud() {
   if ($("status").textContent !== text) $("status").textContent = text;
   $("dot").className = "dot " + cls;
   $("hearts").textContent = `${cafe ? cafe.hearts : 0} / ${GOAL}`;
+  $("coins").textContent = cafe ? cafe.coins : 0;
+  $("angry").textContent = cafe ? cafe.angry : 0;
+  $("streak").textContent = cafe ? cafe.streak : 0;
+  if (cafe && document.activeElement !== $("mode")) $("mode").value = cafe.mode;
+  renderOrders();
+}
+
+const patienceClock = () => (cafe.pausedAt ? cafe.pausedAt : net.connected ? net.now() : lostAt);
+const patienceColor = left => (cafe.pausedAt ? "#D8C3AE" : left > .5 ? "#8DB58A" : left > .25 ? "#E8B45E" : "#E0607A");
+
+/* Copia grande de los pedidos para el teléfono en vertical */
+function renderOrders() {
+  const box = $("orders");
+  if (getComputedStyle(box).display === "none") return;
+  box.replaceChildren(...(cafe ? waitingIn(cafe) : []).map(q => {
+    const card = document.createElement("div"), bar = document.createElement("i"), left = patienceLeft(q, patienceClock());
+    q.order.forEach(o => { const el = document.createElement(o.by ? "s" : "span"); el.textContent = face(o.item); card.append(el); });
+    bar.style.background = patienceColor(left); bar.style.transform = `scaleX(${left})`;
+    card.append(bar);
+    return card;
+  }));
+}
+
+function renderWardrobe() {
+  if ($("lobby").hidden) return;
+  const role = document.querySelector("input[name=role]:checked").value;
+  for (const r of ROLES) {
+    const p = roomPlayers[r], theirs = p && isOnline(p) && p.sid !== sid;
+    drawCat(fit(document.querySelector(`[data-cat=${r}]`), 150, 118), r, r === "novia" ? 83 : 67, 110,
+      { face: r === "novia" ? 1 : -1, t: 0, cosmetics: theirs ? cleanLook(p.cosmetics) : cleanLook(savedLook(r), roomOwned) });
+  }
+  const look = cleanLook(savedLook(role), roomOwned);
+  for (const slot of Object.keys(SLOT_NAMES)) {
+    const sel = $("look-" + slot);
+    sel.replaceChildren(new Option(slot === "color" ? "Original" : "Ninguno", ""), ...Object.entries(COSMETICS).filter(([, c]) => c.slot === slot).map(([id, c]) => {
+      const open = !c.price || roomOwned[id], o = new Option(open ? c.n : `${c.n} (en la tienda)`, id);
+      o.disabled = !open; return o;
+    }));
+    sel.value = look[slot];
+  }
+}
+
+let shopCards = [];
+function buildShop() {
+  const card = (kind, id, good, box) => {
+    const el = document.createElement("div"), cv = document.createElement("canvas"), name = document.createElement("strong"), btn = document.createElement("button");
+    el.className = "good"; el.dataset.good = id; name.textContent = good.n; btn.type = "button";
+    btn.onclick = async () => {
+      if (kind === "cosmetics" && (!good.price || cafe.ownedCosmetics[id])) {
+        const on = me.cosmetics[good.slot] === id;
+        if (!saveLook(session.role, good.slot, on ? "" : id)) return shopSay("Este navegador no permite guardar cambios");
+        publishLook(); renderShop(); return;
+      }
+      shopSay("Un momento…");
+      const r = await roomOp(Ops.buy(kind, id));
+      shopSay(r.ok ? `¡${good.n} ya es de ustedes!` : r.why);
+    };
+    el.append(cv, name, btn); box.append(el);
+    shopCards.push({ kind, id, good, cv, btn });
+  };
+  for (const [id, g] of Object.entries(DECOR)) card("decor", id, g, $("goodsDecor"));
+  for (const [id, g] of Object.entries(COSMETICS)) card("cosmetics", id, g, $("goodsCosmetics"));
+}
+const shopSay = msg => { $("shopMsg").textContent = msg; };
+function renderShop() {
+  if (!cafe) return;
+  $("shopCoins").textContent = cafe.coins;
+  for (const { kind, id, good, btn } of shopCards) {
+    const owned = kind === "decor" ? cafe.ownedDecor[id] : !good.price || cafe.ownedCosmetics[id];
+    btn.className = ""; btn.disabled = false;
+    if (kind === "cosmetics" && owned) btn.textContent = me.cosmetics[good.slot] === id ? "Quitar" : "Usar";
+    else if (owned) { btn.textContent = "En el café"; btn.disabled = true; }
+    else {
+      const locked = good.needs && !cafe.ownedDecor[good.needs];
+      btn.disabled = locked || cafe.coins < good.price;
+      btn.className = btn.disabled ? "" : "main";
+      btn.innerHTML = locked ? "Necesita mesita" : `<i class="coin"></i> ${good.price}`;
+      btn.setAttribute("aria-label", `Comprar ${good.n} por ${good.price} monedas`);
+      continue;
+    }
+    btn.removeAttribute("aria-label");
+  }
+}
+function openShop() {
+  if (!session || !cafe) return toast("El café todavía está cargando");
+  if (document.querySelector("dialog[open]")) return;
+  keys.clear(); stick = null; shopSay("El bote es de los dos: lo que compren queda en la sala.");
+  for (const { kind, id, good, cv } of shopCards) {
+    const g = fit(cv, 112, 92);
+    if (kind === "decor") DECOR_PREVIEW[id](g);
+    else drawCat(g, session.role, 60, 84, { t: 0, cosmetics: { [good.slot]: id }, zoom: .8 });
+  }
+  renderShop();
+  $("shop").showModal(); $("shop").focus();
 }
 
 function renderLobby() {
@@ -654,11 +989,14 @@ function renderLobby() {
 function openFinal() {
   const d = $("final");
   if (d.open) return;
+  if ($("shop").open) $("shop").close();
+  $("finalStats").textContent = `Bote: ${cafe.coins} monedas · Clientes enojados: ${cafe.angry}`;
   keys.clear(); stick = null;
   d.showModal(); d.focus();       // el foco no cae en el botón: evita reiniciar con Espacio
   const c = $("finalCats"), g = fit(c, 300, 130);
-  drawCat(g, "novia", 100, 118, { face: 1, t: 0 });
-  drawCat(g, "yo", 200, 118, { face: -1, t: 0 });
+  const looks = { [session.role]: me.cosmetics, [other(session.role)]: mate?.cosmetics };
+  drawCat(g, "novia", 100, 118, { face: 1, t: 0, cosmetics: looks.novia });
+  drawCat(g, "yo", 200, 118, { face: -1, t: 0, cosmetics: looks.yo });
   emoji(g, "❤️", 150, 26, 30);
 }
 
@@ -683,8 +1021,22 @@ function onPress(el, fn) {
 function bindUi() {
   for (const r of ROLES) {
     document.querySelector(`[data-name=${r}]`).textContent = NAMES[r];
-    drawCat(fit(document.querySelector(`[data-cat=${r}]`), 150, 104), r, r === "novia" ? 83 : 67, 96, { face: r === "novia" ? 1 : -1, t: 0 });
   }
+  for (const [slot, label] of Object.entries(SLOT_NAMES)) {
+    const el = document.createElement("label"), cap = document.createElement("span"), sel = document.createElement("select");
+    cap.textContent = label; sel.id = "look-" + slot; el.append(cap, sel); $("wardrobe").append(el);
+    sel.onchange = () => { saveLook(document.querySelector("input[name=role]:checked").value, slot, sel.value); renderWardrobe(); };
+  }
+  document.querySelectorAll("input[name=role]").forEach(i => i.addEventListener("change", renderWardrobe));
+  buildShop();
+  $("openShop").onclick = openShop;
+  $("closeShop").onclick = () => $("shop").close();
+  for (const [id, m] of Object.entries(MODES)) $("mode").append(new Option(m.n, id));
+  $("mode").onchange = async () => {
+    const id = $("mode").value; $("mode").blur();
+    const r = await roomOp(Ops.mode(id));
+    if (r.ok) toast(`Dificultad: ${MODES[id].n}. Aplica a los próximos clientes`); else renderHud();
+  };
   $("finalTitle").textContent = `¡${GOAL} pedidos juntos!`;
   $("note").textContent = CONFIG.loveNote;
   $("rules").textContent = RULES;
@@ -725,7 +1077,7 @@ function bindUi() {
   /* Teclado */
   const MOVE = { KeyW: "u", ArrowUp: "u", KeyS: "d", ArrowDown: "d", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
   addEventListener("keydown", e => {
-    if (!session || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!session || document.querySelector("dialog[open]") || document.activeElement?.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
     if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); return; }
     if (e.code === "Space" && document.activeElement?.tagName === "BUTTON") return;
     if (e.code === "KeyE" || e.code === "Space") { e.preventDefault(); if (!e.repeat) interact(); return; }
@@ -771,15 +1123,18 @@ function fit(c, w, h) {
   const g = c.getContext("2d"); g.scale(k, k);
   return g;
 }
+let bgKey = "";
 function resize() {
   const w = canvas.clientWidth;
   if (!w) return;
-  const pw = Math.round(w * Math.min(2, devicePixelRatio || 1));
-  if (canvas.width === pw) return;
-  canvas.width = bg.width = pw; canvas.height = bg.height = Math.round(pw * H / W);
+  const pw = Math.round(w * Math.min(2, devicePixelRatio || 1)), owned = cafe?.ownedDecor || {}, key = pw + Object.keys(owned).join();
+  if (bgKey === key) return;
+  bgKey = key;
+  if (canvas.width !== pw) { canvas.width = pw; canvas.height = Math.round(pw * H / W); }
+  bg.width = pw; bg.height = canvas.height;
   const g = bg.getContext("2d");
   g.setTransform(pw / W, 0, 0, pw / W, 0, 0);
-  drawRoom(g);
+  drawRoom(g, owned);
 }
 function rr(g, x, y, w, h, r, fill, lw = 3) {
   g.beginPath(); g.roundRect(x, y, w, h, r);
@@ -795,9 +1150,28 @@ function text(g, s, x, y, size, color = INK) {
   g.font = `700 ${size}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = color; g.fillText(s, x, y);
 }
+/* Guarda ya dibujado lo que no se anima (clave = todo lo que cambia su aspecto). paint usa coordenadas del mundo. */
+const sprites = new Map();
+function sprite(g, key, x, y, w, h, paint) {
+  const m = g.getTransform(), k = Math.round(Math.hypot(m.a, m.b) * 100) / 100, id = key + "|" + k;
+  let c = sprites.get(id);
+  if (!c) {
+    if (sprites.size > 250) sprites.clear();
+    c = document.createElement("canvas");
+    c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k));
+    const q = c.getContext("2d"); q.scale(k, k); q.translate(-x, -y); paint(q);
+    sprites.set(id, c);
+  }
+  g.drawImage(c, x, y, c.width / k, c.height / k);
+}
 function emoji(g, s, x, y, size) {
-  g.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(s, x, y);
+  const r = size * .8;
+  g.save(); g.translate(x, y);
+  sprite(g, "e|" + s + size, -r, -r, r * 2, r * 2, q => {
+    q.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    q.textAlign = "center"; q.textBaseline = "middle"; q.fillText(s, 0, 0);
+  });
+  g.restore();
 }
 function heart(g, x, y, s, fill) {
   g.beginPath(); g.moveTo(x, y + s * .9);
@@ -806,12 +1180,66 @@ function heart(g, x, y, s, fill) {
   g.fillStyle = fill; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.lineJoin = "round"; g.stroke();
 }
 
+function drawItem(g, code, x, y, size) {
+  emoji(g, ITEMS[baseOf(code)].e, x, y, size);
+  extrasOf(code).forEach((k, i) => emoji(g, EXTRAS[k].e, x + (k === "leche" ? -1 : 1) * size * .36, y + size * .3, size * .56));
+}
+
+/* ---------- Decoración de la tienda ---------- */
+function bigPlant(g, x, y) {
+  for (const [dx, dy, a] of [[-19, -52, -.75], [19, -52, .75], [-10, -68, -.3], [10, -68, .3], [0, -76, 0]]) oval(g, x + dx, y + dy, 9, 25, "#8DB58A", 2.5, a);
+  rr(g, x - 17, y - 34, 34, 34, 8, "#E6C7A8");
+}
+function pendant(g, x, y) {
+  const glow = g.createRadialGradient(x, y, 4, x, y, 46);
+  glow.addColorStop(0, "rgba(255,221,150,.75)"); glow.addColorStop(1, "rgba(255,221,150,0)");
+  g.fillStyle = glow; g.fillRect(x - 46, y - 46, 92, 92);
+  g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y - 14); g.stroke();
+  oval(g, x, y + 5, 6, 6, "#FFE9B0", 2);
+  g.beginPath(); g.moveTo(x - 17, y + 4); g.quadraticCurveTo(x - 15, y - 15, x, y - 15); g.quadraticCurveTo(x + 15, y - 15, x + 17, y + 4); g.closePath();
+  g.fillStyle = "#F7C6D0"; g.fill(); g.lineWidth = 2.5; g.stroke();
+}
+function picture(g, x, y) {
+  rr(g, x, y, 60, 46, 6, "#E6C7A8"); rr(g, x + 6, y + 6, 48, 34, 3, "#FDE6EB", 2);
+  heart(g, x + 30, y + 15, 5, "#E98BA0");
+  for (const [cx, fur] of [[19, "#CFCAC6"], [41, "#85766D"]]) {
+    g.beginPath(); g.moveTo(x + cx - 8, y + 39); g.lineTo(x + cx - 8, y + 22); g.lineTo(x + cx - 3, y + 26); g.lineTo(x + cx + 3, y + 26); g.lineTo(x + cx + 8, y + 22); g.lineTo(x + cx + 8, y + 39); g.closePath();
+    g.fillStyle = fur; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();
+  }
+}
+function rug(g, x, y, k) {
+  oval(g, x, y, 268 * k, 82 * k, "#E98BA0"); oval(g, x, y, 252 * k, 74 * k, "#FFFDF9"); oval(g, x, y, 240 * k, 67 * k, "#FBDDE3");
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; heart(g, x + Math.cos(a) * 205 * k, y + Math.sin(a) * 50 * k, Math.max(4, 9 * k), "#E98BA0"); }
+}
+function chair(g, x, y, side) {
+  rr(g, x - 15, y - 20, 30, 20, 5, "#E6C7A8", 2.5);
+  rr(g, x + (side < 0 ? -17 : 9), y - 58, 8, 58, 4, "#E6C7A8", 2.5);
+  rr(g, x - 17, y - 27, 34, 11, 5, "#F7C6D0", 2.5);
+}
+function table(g, x, y, chairs) {
+  oval(g, x, y, chairs ? 66 : 42, 8, "rgba(90,67,54,.13)");
+  if (chairs) for (const s of [-1, 1]) chair(g, x + s * 48, y - 2, s);
+  rr(g, x - 5, y - 36, 10, 34, 3, "#E6C7A8", 2.5); oval(g, x, y - 2, 20, 6, "#E6C7A8", 2.5);
+  oval(g, x, y - 38, 42, 14, "#FFFDF9", 3);
+  rr(g, x - 6, y - 56, 12, 16, 4, "#F7C6D0", 2.2);
+  for (const [dx, dy] of [[-6, -63], [6, -63], [0, -69]]) oval(g, x + dx, y + dy, 4.5, 4.5, "#E98BA0", 1.8);
+}
+const DECOR_PREVIEW = {
+  mesita: g => table(g, 56, 84), sillas: g => { chair(g, 34, 74, -1); chair(g, 78, 74, 1); }, mesita2: g => table(g, 56, 84),
+  plantas: g => { g.scale(.8, .8); bigPlant(g, 70, 110); }, lamparas: g => pendant(g, 56, 46), cuadro: g => picture(g, 26, 23), alfombra: g => rug(g, 56, 48, .2)
+};
+
 /* ---------- Escenario ---------- */
 function counterBlock(g, x, w, front) {
   rr(g, x, 180, w, 60, 10, front);
   rr(g, x - 6, 160, w + 12, 32, 12, "#FFFDF9");
 }
-function drawRoom(g) {
+function sign(g, x, w, label) {
+  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath();
+  for (const s of [-1, 1]) { g.moveTo(x + s * w * .32, 58); g.lineTo(x + s * w * .32, 74); } g.stroke();
+  rr(g, x - w / 2, 72, w, 30, 10, "#E6C7A8"); text(g, label, x, 88, 17);
+}
+function drawRoom(g, owned) {
   g.fillStyle = "#FFF7EE"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#FCEDDF"; for (let x = 0; x < W; x += 48) g.fillRect(x, 0, 24, 200);
   // piso de madera
@@ -823,25 +1251,28 @@ function drawRoom(g) {
   }
   g.fillStyle = INK; g.fillRect(0, 197, W, 3);
   // alfombra
-  oval(g, 480, 436, 268, 82, "#F7C6D0"); oval(g, 480, 436, 244, 70, "#FBDDE3");
+  if (owned.alfombra) rug(g, 480, 436, 1);
+  else { oval(g, 480, 436, 268, 82, "#F7C6D0"); oval(g, 480, 436, 244, 70, "#FBDDE3"); }
   // ventana
-  rr(g, 392, 66, 138, 100, 16, "#E3EEF0");
-  g.save(); g.beginPath(); g.roundRect(394, 68, 134, 96, 14); g.clip();
-  oval(g, 500, 92, 13, 13, "#FFE3A8"); oval(g, 420, 168, 60, 32, "#CBDDBF"); oval(g, 505, 172, 58, 32, "#B9D2AE");
-  oval(g, 428, 94, 17, 7, "#FFFDF9"); oval(g, 442, 90, 13, 8, "#FFFDF9");
+  rr(g, 426, 66, 106, 100, 16, "#E3EEF0");
+  g.save(); g.beginPath(); g.roundRect(428, 68, 102, 96, 14); g.clip();
+  oval(g, 508, 90, 12, 12, "#FFE3A8"); oval(g, 446, 168, 50, 32, "#CBDDBF"); oval(g, 512, 172, 48, 32, "#B9D2AE");
+  oval(g, 450, 94, 14, 6, "#FFFDF9"); oval(g, 460, 90, 11, 7, "#FFFDF9");
   g.restore();
-  g.fillStyle = INK; g.fillRect(459.5, 66, 3, 100);
-  rr(g, 382, 162, 158, 10, 5, "#E6C7A8");
-  // letrero
-  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(140, 56); g.lineTo(140, 76); g.moveTo(230, 56); g.lineTo(230, 76); g.stroke();
-  rr(g, 118, 74, 134, 32, 10, "#E6C7A8"); text(g, "Preparar", 185, 91, 18);
+  g.fillStyle = INK; g.fillRect(477.5, 66, 3, 100);
+  rr(g, 418, 162, 122, 10, 5, "#E6C7A8");
+  if (owned.cuadro) picture(g, 212, 54);
+  sign(g, 148, 104, "Preparar"); sign(g, 328, 84, "Extras");
+  if (owned.lamparas) { pendant(g, 398, 62); pendant(g, 551, 62); }
   // mesón de preparación
-  counterBlock(g, 40, 290, "#E6C7A8");
+  counterBlock(g, 40, 360, "#E6C7A8");
   for (const s of STATIONS) {
-    oval(g, s.x, 172, 31, 8, "#F7C6D0", 2.5);
-    emoji(g, ITEMS[s.item].e, s.x, 151, 42);
-    text(g, ITEMS[s.item].n, s.x, 216, 17);
+    const it = ITEMS[s.item] || EXTRAS[s.extra];
+    oval(g, s.x, 172, 28, 8, s.extra ? "#DCE8D6" : "#F7C6D0", 2.5);
+    emoji(g, it.e, s.x, 151, 40);
+    text(g, it.n, s.x, 216, 16);
   }
+  if (owned.plantas) { bigPlant(g, 22, 312); bigPlant(g, 938, 312); }
   // plantas en las esquinas
   for (const x of [34, 926]) {
     for (const [dx, dy, a] of [[-12, -34, -.5], [12, -34, .5], [0, -44, 0]]) oval(g, x + dx, 500 + dy, 9, 20, "#A9C9A0", 2.5, a);
@@ -850,52 +1281,114 @@ function drawRoom(g) {
 }
 
 function drawGarland(g) {
-  const at = t => [40 + 880 * t, 20 + 20 * Math.sin(Math.PI * t)];
+  const at = t => [40 + 880 * t, 10 + 12 * Math.sin(Math.PI * t)];
   g.strokeStyle = INK; g.lineWidth = 2; g.beginPath();
   for (let i = 0; i <= 30; i++) g.lineTo(...at(i / 30)); g.stroke();
   const shown = Math.min(GOAL, 24), done = Math.round((cafe?.hearts || 0) / GOAL * shown);
   for (let i = 0; i < shown; i++) {
     const [x, y] = at((i + .5) / shown);
-    heart(g, x, y + 8, Math.min(12, 200 / shown), i < done ? "#E98BA0" : "#FFFDF9");
+    heart(g, x, y + 7, Math.min(10, 200 / shown), i < done ? "#E98BA0" : "#FFFDF9");
   }
 }
 
-function drawCustomer(g, t) {
-  const n = cafe ? cafe.hearts : 0, fur = ["#FFFDF9", "#F3D9BF", "#E9DDE6"][n % 3];
-  const bob = calm.matches ? 0 : Math.sin(t / 500) * 1.5;
-  g.save(); g.translate(822, 172 + bob);
-  for (const d of [-1, 1]) { oval(g, d * 13, -78, 9, 25, fur, 3, d * .16); oval(g, d * 13, -76, 4, 16, "#F7C6D0", 0, d * .16); }
-  oval(g, 0, -4, 34, 30, fur, 3); oval(g, 0, -38, 31, 27, fur, 3);
-  oval(g, -11, -40, 2.8, 3.6, INK); oval(g, 11, -40, 2.8, 3.6, INK);
-  oval(g, -19, -32, 5.5, 3.5, "#F7C6D0"); oval(g, 19, -32, 5.5, 3.5, "#F7C6D0");
-  g.strokeStyle = INK; g.lineWidth = 2.2; g.lineCap = "round";
-  g.beginPath(); g.arc(-3.5, -33, 3.5, 0, Math.PI); g.arc(3.5, -33, 3.5, Math.PI, 0, true); g.stroke();
+const FURS = ["#FFFDF9", "#E3BF98", "#FBE3A6"];       // conejito, osito, pollito
+/* mood: "ok" | "worry" | "angry" */
+function drawGuest(g, x, look, mood, t, rage = 0) {
+  g.save(); g.translate(x, 172 + (calm.matches ? 0 : Math.sin(t / 500 + x) * 1.2));
+  if (rage) paintGuest(g, look, mood, rage);
+  else sprite(g, `guest|${look % 3}|${mood}`, -42, -82, 84, 108, q => paintGuest(q, look, mood, 0));
   g.restore();
-  counterBlock(g, 722, 176, "#F7C6D0"); text(g, "Entregar", 810, 217, 19);
-  if (!cafe) return;
-  // globo con el pedido
-  g.beginPath(); g.moveTo(724, 92); g.lineTo(770, 112); g.lineTo(724, 116); g.closePath();
-  g.fillStyle = "#FFFDF9"; g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = "round"; g.stroke(); g.fill();
-  rr(g, 580, 62, 148, 78, 20, "#FFFDF9");
-  g.fillStyle = "#FFFDF9"; g.fillRect(722, 95, 8, 19);
-  cafe.order.forEach((o, i) => {
-    const x = 619 + i * 70;
-    g.globalAlpha = o.by ? .35 : 1; emoji(g, ITEMS[o.item].e, x, 103, 42); g.globalAlpha = 1;
+}
+function paintGuest(g, look, mood, rage) {
+  const fur = FURS[look % 3];
+  g.save(); g.scale(.74, .74);
+  if (look % 3 === 0) for (const d of [-1, 1]) { oval(g, d * 13, -70, 8, 20, fur, 3.5, d * .16); oval(g, d * 13, -69, 3.5, 12, "#F7C6D0", 0, d * .16); }
+  else if (look % 3 === 1) for (const d of [-1, 1]) { oval(g, d * 22, -60, 10, 10, fur, 3.5); oval(g, d * 22, -59, 5, 5, "#F7C6D0"); }
+  else { oval(g, -4, -68, 4, 9, fur, 3, -.4); oval(g, 4, -69, 4, 9, fur, 3, .4); }
+  oval(g, 0, -4, 34, 30, fur, 3.5); oval(g, 0, -38, 31, 27, fur, 3.5);
+  if (rage) { g.globalAlpha = rage * .55; oval(g, 0, -38, 29.5, 25.5, "#E0405E"); g.globalAlpha = 1; }
+  oval(g, -19, -32, 5.5, 3.5, "#F4AFBD"); oval(g, 19, -32, 5.5, 3.5, "#F4AFBD");
+  oval(g, -11, -40, 3, 3.8, INK); oval(g, 11, -40, 3, 3.8, INK);
+  g.strokeStyle = INK; g.lineWidth = 2.8; g.lineCap = "round"; g.beginPath();
+  if (mood === "angry") {
+    g.moveTo(-18, -51); g.lineTo(-6, -45); g.moveTo(18, -51); g.lineTo(6, -45);
+    g.moveTo(7, -25); g.arc(0, -25, 7, 0, Math.PI, true);
+  } else if (mood === "worry") {
+    g.moveTo(-17, -47); g.lineTo(-8, -51); g.moveTo(17, -47); g.lineTo(8, -51); g.moveTo(-5, -28); g.lineTo(5, -28);
+  } else if (look % 3 !== 2) { g.moveTo(-7, -33); g.arc(-3.5, -33, 3.5, Math.PI, 0, true); g.arc(3.5, -33, 3.5, Math.PI, 0, true); }
+  g.stroke();
+  if (look % 3 === 2 && mood !== "angry") oval(g, 0, -32, 6, 4, "#E8B45E", 2.2);
+  g.restore();
+}
+/* Enojo: tiembla y echa humo rojo 0.9 s, luego sale disparado hacia la derecha */
+function drawAngry(g, q, x, t) {
+  const age = Math.max(0, net.now() - q.leftAt);
+  if (age > LEAVE_MS) return;
+  if (calm.matches) { g.globalAlpha = 1 - age / LEAVE_MS; drawGuest(g, x, q.look, "angry", t, 1); g.globalAlpha = 1; return; }
+  const run = Math.max(0, age - 900) / 1000, dx = run ? 1100 * run * run + 60 * run : Math.sin(age / 16) * 4;
+  for (let i = 0; i < 9; i++) {                       // nubecitas de humo
+    const p = (age / 750 + i / 9) % 1, side = i % 2 ? 1 : -1;
+    g.globalAlpha = (1 - p) * .85;
+    oval(g, x + dx * (1 - p * .5) + side * (14 + p * 20), 122 - p * 52, 6 + p * 11, 5 + p * 9, i % 3 ? "#E0607A" : "#F2A6B4", 1.5);
+  }
+  g.globalAlpha = 1;
+  g.save(); g.translate(x + dx, 172); if (run) g.rotate(.16); g.translate(-x, -172);
+  drawGuest(g, x, q.look, "angry", t, Math.min(1, age / 500));
+  g.restore();
+  if (!run) { rr(g, x - 38, 52, 76, 30, 14, "#FDE6EB"); text(g, "¡Hmpf!", x, 68, 17, "#C23B57"); }
+  else { g.strokeStyle = "#E0607A"; g.lineWidth = 3; g.beginPath(); for (const y of [118, 134, 150]) { g.moveTo(x + dx - 38, y); g.lineTo(x + dx - 70, y); } g.stroke(); }
+}
+function drawOrder(g, q, x) {
+  const left = patienceLeft(q, patienceClock());
+  sprite(g, `order|${x}|` + q.order.map(o => o.item + !!o.by).join(), x - 58, 38, 116, 74, c => paintOrder(c, q, x));
+  if (left > .02) rr(g, x - 46, 84, 92 * left, 10, Math.min(5, 46 * left), patienceColor(left), 0);
+  rr(g, x - 46, 84, 92, 10, 5, null, 2);
+}
+function paintOrder(g, q, x) {
+  const n = q.order.length, w = 108, size = n === 3 ? 29 : 34, gap = n === 3 ? 33 : 46;
+  g.beginPath(); g.moveTo(x - 8, 98); g.lineTo(x, 108); g.lineTo(x + 8, 98); g.closePath();
+  g.fillStyle = "#FFFDF9"; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+  rr(g, x - w / 2, 42, w, 58, 14, "#FFFDF9");
+  q.order.forEach((o, i) => {
+    const ix = x + (i - (n - 1) / 2) * gap;
+    g.globalAlpha = o.by ? .3 : 1; drawItem(g, o.item, ix, 65, size); g.globalAlpha = 1;
     if (o.by) {
-      oval(g, x + 15, 121, 11, 11, "#8DB58A", 2.5);
-      g.strokeStyle = "#FFFDF9"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(x + 10, 121); g.lineTo(x + 14, 125); g.lineTo(x + 20, 117); g.stroke();
+      oval(g, ix + 9, 73, 8, 8, "#8DB58A", 2);
+      g.strokeStyle = "#FFFDF9"; g.lineWidth = 2.4; g.lineCap = "round"; g.beginPath(); g.moveTo(ix + 5.5, 73); g.lineTo(ix + 8, 76); g.lineTo(ix + 12.5, 70); g.stroke();
     }
   });
+  rr(g, x - 46, 84, 92, 10, 5, "#F3E0CB", 0);
+}
+function drawCustomers(g, t) {
+  const now = performance.now();
+  happy = happy.filter(h => now - h.t0 < 1100);
+  for (const h of happy) {                            // se va contento
+    const k = (now - h.t0) / 1100;
+    g.save(); g.globalAlpha = Math.min(1, 2 - 2 * k); g.translate(calm.matches ? 0 : k * k * 200, calm.matches ? 0 : -Math.abs(Math.sin(k * 12)) * 9);
+    drawGuest(g, h.x, h.look, "ok", t); g.restore();
+  }
+  cafe?.customers.forEach((q, i) => {
+    if (!q) return;
+    if (q.state === "angryLeaving") return drawAngry(g, q, SEATS[i], t);
+    const left = patienceLeft(q, patienceClock()), jig = left < .25 && !cafe.pausedAt && !calm.matches ? Math.sin(t / 40) * 1.5 : 0;
+    drawGuest(g, SEATS[i] + jig, q.look, left < .35 ? "worry" : "ok", t);
+  });
+  const label = cafe ? `Entregar · Nivel ${levelOf(cafe) + 1}` : "Entregar";
+  sprite(g, "desk|" + label, 560, 154, 360, 90, q => { counterBlock(q, 572, 336, "#F7C6D0"); text(q, label, 740, 217, 18); });
+  cafe?.customers.forEach((q, i) => { if (q && q.state === "waiting") drawOrder(g, q, SEATS[i]); });
 }
 
 function drawBar(g) {
+  sprite(g, "bar", 300, 310, 360, 108, paintBar);
+  SLOTS.forEach((x, i) => { if (cafe?.counter[i]) drawItem(g, cafe.counter[i], x, 325, 36); });
+}
+function paintBar(g) {
   oval(g, 480, 404, 172, 9, "rgba(90,67,54,.13)");
   rr(g, 322, 350, 316, 52, 10, "#E6C7A8");
   rr(g, 314, 318, 332, 42, 14, "#FFFDF9");
   text(g, "Barra compartida", 480, 382, 18);
   SLOTS.forEach((x, i) => {
     oval(g, x, 342, 25, 7, "#FCEDDF", 2);
-    if (cafe?.counter[i]) emoji(g, ITEMS[cafe.counter[i]].e, x, 325, 36);
   });
 }
 
@@ -905,9 +1398,33 @@ const LOOK = {
   novia: { fur: "#CFCAC6", mark: "#9A918B", belly: "#DDD9D5" },
   yo: { fur: "#85766D", mark: "#6A5B53", belly: "#F3E6D8" }
 };
-function drawCat(g, role, x, y, { face = 1, t = 0, moving = false, holding = "" }) {
-  const L = LOOK[role], w = moving ? t / 85 : 0;
-  g.save(); g.translate(x, y);
+const COLORS = {
+  miel: { fur: "#EBC58E", mark: "#C99655", belly: "#FBEBD0" },
+  lavanda: { fur: "#CDBFE0", mark: "#9F8DBB", belly: "#ECE5F5" },
+  menta: { fur: "#B9D9C6", mark: "#85B097", belly: "#E3F2E8" }
+};
+function drawScarf(g, id) {
+  if (id === "corbatin") {
+    for (const d of [-1, 1]) { g.beginPath(); g.moveTo(4, -28); g.lineTo(4 + d * 17, -36); g.lineTo(4 + d * 17, -20); g.closePath(); g.fillStyle = "#E0607A"; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(); }
+    oval(g, 4, -28, 4.5, 4.5, "#F7C6D0", 2.4); return;
+  }
+  const color = id === "bufandaVerde" ? "#8DB58A" : "#E98BA0", band = new Path2D("M-45 -30Q0 -19 45 -30");
+  rr(g, 17, -26, 13, 22, 4, color, 2.6);
+  g.save(); g.clip(BODY); g.lineCap = "butt";
+  g.strokeStyle = INK; g.lineWidth = 14; g.stroke(band); g.strokeStyle = color; g.lineWidth = 9; g.stroke(band);
+  g.restore();
+}
+function drawHat(g, id) {
+  g.strokeStyle = INK; g.lineWidth = 2.6; g.lineJoin = "round";
+  if (id === "flor") { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - 1.57; oval(g, 21 + Math.cos(a) * 7, -71 + Math.sin(a) * 7, 5, 5, "#F7A9BB", 2); } oval(g, 21, -71, 4.5, 4.5, "#FFE3A8", 2); }
+  else if (id === "lazo") { for (const d of [-1, 1]) { g.beginPath(); g.moveTo(-22, -73); g.lineTo(-22 + d * 15, -82); g.lineTo(-22 + d * 15, -65); g.closePath(); g.fillStyle = "#E98BA0"; g.fill(); g.stroke(); } oval(g, -22, -73, 4.5, 4.5, "#F7C6D0", 2.4); }
+  else if (id === "lana") { g.beginPath(); g.moveTo(-23, -68); g.bezierCurveTo(-22, -96, 22, -96, 23, -68); g.closePath(); g.fillStyle = "#A9C9D8"; g.fill(); g.stroke(); rr(g, -26, -73, 52, 11, 5, "#FFFDF9", 2.6); oval(g, 0, -92, 7, 7, "#FFFDF9", 2.6); }
+  else if (id === "chef") { for (const [x, y, r] of [[-13, -87, 11], [13, -87, 11], [0, -92, 13]]) oval(g, x, y, r, r, "#FFFDF9", 2.6); g.fillStyle = "#FFFDF9"; g.fillRect(-16, -90, 32, 14); rr(g, -18, -80, 36, 14, 4, "#FFFDF9", 2.6); }
+  else if (id === "corona") { g.beginPath(); g.moveTo(-20, -67); g.lineTo(-23, -88); g.lineTo(-10, -78); g.lineTo(0, -93); g.lineTo(10, -78); g.lineTo(23, -88); g.lineTo(20, -67); g.closePath(); g.fillStyle = "#F2C661"; g.fill(); g.stroke(); oval(g, 0, -74, 3.5, 3.5, "#E0607A", 1.8); }
+}
+function drawCat(g, role, x, y, { face = 1, t = 0, moving = false, holding = "", cosmetics = {}, zoom = 1 }) {
+  const L = COLORS[cosmetics.color] || LOOK[role], w = moving ? t / 85 : 0;
+  g.save(); g.translate(x, y); g.scale(zoom, zoom);
   oval(g, 0, 0, 42, 8, "rgba(90,67,54,.16)");
   g.translate(0, moving ? -Math.abs(Math.sin(w)) * 4 : 0);
   g.scale(face, 1);
@@ -938,6 +1455,8 @@ function drawCat(g, role, x, y, { face = 1, t = 0, moving = false, holding = "" 
   // orejas
   g.fillStyle = "#F7C6D0";
   for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 28, -73); g.lineTo(d * 31, -63); g.lineTo(d * 21, -67); g.closePath(); g.fill(); }
+  if (cosmetics.scarf) drawScarf(g, cosmetics.scarf);
+  if (cosmetics.hat) drawHat(g, cosmetics.hat);
   // cara, girada un poco hacia donde camina
   g.translate(4, 0);
   oval(g, -25, -39, 6.5, 4, "#F4AFBD"); oval(g, 25, -39, 6.5, 4, "#F4AFBD");
@@ -954,7 +1473,7 @@ function drawCat(g, role, x, y, { face = 1, t = 0, moving = false, holding = "" 
   g.beginPath(); for (const d of [-1, 1]) { g.moveTo(d * 35, -44); g.lineTo(d * 48, -47); g.moveTo(d * 35, -38); g.lineTo(d * 48, -36); } g.stroke();
   // lo que lleva
   if (holding) {
-    g.save(); g.scale(face, 1); emoji(g, ITEMS[holding].e, 0, -17, 32); g.restore();
+    g.save(); g.scale(face, 1); drawItem(g, holding, 0, -17, 32); g.restore();
     oval(g, -17, -14, 7, 6, L.fur, 2.6); oval(g, 17, -14, 7, 6, L.fur, 2.6);
   }
   g.restore();
@@ -968,7 +1487,7 @@ function drawTag(g, role, x, y) {
 }
 function drawEmote(g, p, t) {
   if (!p.emote || p.emoteUntil <= net.now()) return;
-  const y = p.y - 112 + (calm.matches ? 0 : Math.sin(t / 200) * 3);
+  const y = p.y - 124 + (calm.matches ? 0 : Math.sin(t / 200) * 3);
   g.beginPath(); g.moveTo(p.x - 8, y + 20); g.lineTo(p.x, y + 32); g.lineTo(p.x + 8, y + 20); g.closePath();
   g.fillStyle = "#FFFDF9"; g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
   oval(g, p.x, y, 25, 23, "#FFFDF9", 3);
@@ -985,14 +1504,19 @@ function burst(x, y, n) {
    ============================================================ */
 function moveMe(dt) {
   const d = document.querySelector("dialog[open]") ? { x: 0, y: 0 } : bindUi.dir();
+  const inside = solids().find(b => me.x > b.x1 && me.x < b.x2 && me.y > b.y1 && me.y < b.y2);
+  if (inside) {                 // acaban de comprar un mueble justo donde estaba
+    const b = inside, out = [[b.x1 - me.x, 0], [b.x2 - me.x, 0], [0, b.y1 - me.y], [0, b.y2 - me.y]].sort((p, q) => Math.hypot(...p) - Math.hypot(...q))[0];
+    me.x += out[0]; me.y += out[1];
+  }
   me.moving = !!(d.x || d.y);
   if (!me.moving) return;
-  const inBar = (x, y) => x > BAR.x1 && x < BAR.x2 && y > BAR.y1 && y < BAR.y2;
-  const step = 235 * dt;
-  const nx = clamp(me.x + d.x * step, 45, 915);
-  if (inBar(nx, me.y)) me.x = d.x > 0 ? BAR.x1 : BAR.x2; else me.x = nx;
-  const ny = clamp(me.y + d.y * step, 258, 520);
-  if (inBar(me.x, ny)) me.y = d.y > 0 ? BAR.y1 : BAR.y2; else me.y = ny;
+  const step = 235 * dt, blocks = solids();
+  const hit = (x, y) => blocks.find(b => x > b.x1 && x < b.x2 && y > b.y1 && y < b.y2);
+  const nx = clamp(me.x + d.x * step, 45, 915), bx = hit(nx, me.y);
+  me.x = bx ? (d.x > 0 ? bx.x1 : bx.x2) : nx;
+  const ny = clamp(me.y + d.y * step, 258, 520), by = hit(me.x, ny);
+  me.y = by ? (d.y > 0 ? by.y1 : by.y2) : ny;
   if (Math.abs(d.x) > .2) me.face = d.x > 0 ? 1 : -1;
 }
 
@@ -1026,9 +1550,11 @@ function frame(t) {
   const g = ctx, k = canvas.width / W;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0);
   g.setTransform(k, 0, 0, k, 0, 0);
-  drawGarland(g); drawCustomer(g, t);
+  drawCustomers(g, t);
+  sprite(g, `garland|${cafe?.hearts || 0}`, 0, 0, W, 60, drawGarland);
 
   const layers = [{ y: 380, draw: () => drawBar(g) }, { y: me.y, draw: () => { drawCat(g, session.role, me.x, me.y, { ...me, t }); drawTag(g, session.role, me.x, me.y); } }];
+  for (const [id, x] of TABLES) if (cafe?.ownedDecor[id]) layers.push({ y: 400, draw: () => sprite(g, "table" + x + !!cafe.ownedDecor.sillas, x - 74, 338, 148, 92, q => table(q, x, 416, cafe.ownedDecor.sillas)) });
   if (mate) {
     const r = other(session.role), on = isOnline(mate);
     layers.push({ y: mate.y - .1, draw: () => {
@@ -1071,6 +1597,7 @@ async function boot() {
   $("roomInput").value = room;
   if (ROLES.includes(role)) document.querySelector(`input[name=role][value=${role}]`).checked = true;
 
+  renderWardrobe();
   const missing = FirebaseRealtimeAdapter.missing(CONFIG.firebase);
   if (missing.length) {
     $("enter").disabled = true;
@@ -1092,6 +1619,7 @@ async function boot() {
   }
   $("enter").disabled = false; $("lobbyMsg").textContent = "";
   setInterval(beat, BEAT_MS);
+  setInterval(() => { tick(); if (session) renderOrders(); }, 300);
   setInterval(() => { renderHud(); renderLobby(); }, 1000);
   setTimeout(() => {
     if (everConnected) return;
