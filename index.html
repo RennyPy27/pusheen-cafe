@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EE">
+<title>Nuestro café de gatitos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+
+<script>
+/* ============================================================
+   CONFIG: lo único que necesitas editar
+   ============================================================ */
+const CONFIG = {
+  nameNovia: "Pusheen",
+  nameYo: "Gato",
+  roomDefault: "CAFE-02",          // 4 a 24 caracteres: letras, números y guiones
+  goalHearts: 10,
+  loveNote: "Hoy, mañana y siempre me encanta jugar contigo.",
+  // Firebase Console > Configuración del proyecto > Tus apps > Web
+  firebase: {
+    apiKey: "AIzaSyD48PZTsbJVxZn1g5Sbj7ViuFfCVlu8YGU",
+    authDomain: "pusheen-bd411.firebaseapp.com",
+    databaseURL: https://pusheen-bd411-default-rtdb.firebaseio.com"",               // Realtime Database > Datos (la URL de arriba)
+    projectId: "pusheen-bd411",
+    appId: "1:128509712784:web:c3df92b1fefa781f027b15"
+  }
+};
+</script>
+
+<style>
+  :root {
+    --cream: #FFF7EE; --paper: #FFFDF9; --tan: #E6C7A8; --pink: #F7C6D0;
+    --ink: #5A4336; --rose: #E98BA0; --leaf: #8DB58A; --amber: #E8B45E;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--cream); color: var(--ink); overflow: hidden;
+    font: 600 15px/1.35 ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button {
+    border: 2px solid var(--ink); border-radius: 14px; background: var(--paper);
+    padding: 8px 14px; min-height: 42px; cursor: pointer; touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+  }
+  button:hover { background: #FFF1E2; }
+  button:active { transform: translateY(1px); }
+  button.main { background: var(--pink); }
+  button.main:hover { background: #F5B8C5; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+  #app {
+    height: 100dvh; display: grid; justify-content: center; align-content: center; gap: 10px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  #stage { position: relative; aspect-ratio: 16 / 9; width: min(100vw - 20px, (100dvh - 142px) * 16 / 9); }
+  #game {
+    width: 100%; height: 100%; display: block; border: 3px solid var(--ink); border-radius: 22px;
+    background: var(--cream); touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #footer { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 4px; }
+  .grow { flex: 1; }
+  #room { letter-spacing: .04em; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: var(--amber); flex: none; }
+  .dot.on { background: var(--leaf); }
+  .dot.off { background: var(--rose); }
+  #emotes { display: flex; gap: 8px; }
+  #emotes button { font-size: 20px; padding: 4px 12px; min-width: 50px; }
+  #action { min-width: 210px; }
+  #help { font-size: 13px; opacity: .85; }
+
+  #toast {
+    position: absolute; left: 50%; bottom: 5%; transform: translate(-50%, 8px); max-width: 88%;
+    background: var(--ink); color: var(--paper); border-radius: 14px; padding: 8px 16px;
+    text-align: center; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.love { background: var(--pink); color: var(--ink); border: 2px solid var(--ink); font-size: 1.2em; }
+
+  #lobby { position: fixed; inset: 0; overflow: auto; background: var(--cream); display: grid; place-items: center; padding: 16px; z-index: 2; }
+  .card { width: min(560px, 100%); }
+  h1 { font-size: clamp(24px, 5vw, 34px); line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; font-weight: 500; }
+  label.field { display: block; margin: 16px 0 6px; }
+  #roomInput {
+    width: 100%; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper);
+    padding: 10px 14px; font-size: 18px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  fieldset { border: 0; padding: 0; margin: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  legend { padding: 0; margin-bottom: 6px; }
+  .role { position: relative; cursor: pointer; }
+  .role input { position: absolute; opacity: 0; inset: 0; }
+  .role span.box {
+    display: grid; justify-items: center; background: var(--paper); border: 2px solid var(--tan);
+    border-radius: 18px; padding: 8px 8px 12px; text-align: center;
+  }
+  .role input:checked + .box { border-color: var(--ink); background: #FDE6EB; }
+  .role input:focus-visible + .box { outline: 3px solid var(--rose); outline-offset: 2px; }
+  .role canvas { width: 150px; height: 104px; }
+  .role small { font-weight: 500; min-height: 1.4em; }
+  #lobbyMsg { min-height: 1.4em; margin: 10px 0 0; }
+  #enter { width: 100%; font-size: 18px; }
+
+  dialog {
+    border: 3px solid var(--ink); border-radius: 24px; background: var(--paper); color: var(--ink);
+    padding: 24px; width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  }
+  dialog:focus { outline: none; }
+  dialog::backdrop { background: rgba(90, 67, 54, .45); }
+  #setup ol { padding-left: 22px; margin: 0 0 12px; font-weight: 500; }
+  #setup li { margin-bottom: 8px; }
+  pre { background: var(--cream); border: 2px solid var(--tan); border-radius: 12px; padding: 12px; white-space: pre-wrap; font: 500 12.5px/1.45 ui-monospace, Consolas, monospace; margin: 8px 0; }
+  code { font: 600 .92em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  #final { text-align: center; }
+  #final canvas { width: min(300px, 100%); aspect-ratio: 300 / 130; }
+  #note { font-size: 21px; line-height: 1.4; font-weight: 600; text-wrap: balance; margin-bottom: 18px; }
+
+  /* Teléfono en horizontal: controles a los lados y el juego a todo el alto */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #app { grid-template-columns: 96px auto 96px; align-items: stretch; gap: 8px; }
+    #stage { width: min(100vw - 228px - env(safe-area-inset-left) - env(safe-area-inset-right), (100dvh - 16px) * 16 / 9); align-self: center; }
+    .bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; font-size: 12px; gap: 6px; line-height: 1.2; }
+    .bar button { padding: 4px 6px; min-height: 40px; }
+    .pill { padding: 0; }
+    .grow, #help { display: none; }
+    #emotes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #emotes button { min-width: 0; min-height: 44px; padding: 0; }
+    #action { min-width: 0; flex: 1; font-size: 14px; }
+    #footer { justify-content: stretch; }
+  }
+  @media (max-width: 700px) and (orientation: portrait) {
+    #help { order: 3; width: 100%; }
+    #action { flex: 1; min-width: 100%; min-height: 64px; order: 2; font-size: 18px; }
+    #emotes { width: 100%; }
+    #emotes button { flex: 1; min-height: 50px; }
+    .grow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="app">
+  <header class="bar" id="header">
+    <span class="pill">Sala <strong id="room"></strong></span>
+    <span class="pill" role="status"><i class="dot" id="dot"></i><span id="status">Conectando…</span></span>
+    <span class="pill">❤️ <strong id="hearts">0 / 0</strong></span>
+    <span class="grow"></span>
+    <button id="copy" class="main">Copiar link</button>
+    <button id="reset">Reiniciar sala</button>
+    <button id="leave">Salir</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="game" aria-label="Café de gatitos. Muévete con WASD o flechas e interactúa con E o espacio."></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <footer class="bar" id="footer">
+    <div id="emotes" role="group" aria-label="Emotes"></div>
+    <span id="help"></span>
+    <button id="action" class="main">Interactuar</button>
+  </footer>
+</main>
+
+<section id="lobby">
+  <form class="card" id="lobbyForm">
+    <h1>Nuestro café de gatitos</h1>
+    <p>Preparen pedidos juntos, cada quien desde su casa.</p>
+    <label class="field" for="roomInput">Código de sala</label>
+    <input id="roomInput" maxlength="24" autocomplete="off" spellcheck="false">
+    <fieldset>
+      <legend>¿Quién eres?</legend>
+      <label class="role"><input type="radio" name="role" value="novia" checked>
+        <span class="box"><canvas data-cat="novia"></canvas><strong data-name="novia"></strong><small data-busy="novia"></small></span></label>
+      <label class="role"><input type="radio" name="role" value="yo">
+        <span class="box"><canvas data-cat="yo"></canvas><strong data-name="yo"></strong><small data-busy="yo"></small></span></label>
+    </fieldset>
+    <button class="main" id="enter">Entrar al café</button>
+    <p id="lobbyMsg" role="alert"></p>
+  </form>
+</section>
+
+<dialog id="setup" tabindex="-1">
+  <h2>Falta conectar Firebase</h2>
+  <p>Este juego solo funciona online. Completa <code>CONFIG.firebase</code> al inicio de <code>index.html</code>. Falta: <code id="missing"></code></p>
+  <ol>
+    <li>Entra a <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> y crea un proyecto.</li>
+    <li>Abre <strong>Realtime Database</strong>, crea la base y copia su URL en <code>databaseURL</code>.</li>
+    <li>En la pestaña <strong>Reglas</strong>, pega esto y publica:<pre id="rules"></pre><button id="copyRules" type="button">Copiar reglas</button></li>
+    <li>En <strong>Configuración del proyecto &gt; Tus apps</strong>, registra una app web y copia los otros 4 valores.</li>
+    <li>Guarda <code>index.html</code>, vuelve a subirlo y recarga esta página.</li>
+  </ol>
+</dialog>
+
+<dialog id="final" tabindex="-1">
+  <canvas id="finalCats"></canvas>
+  <h2 id="finalTitle"></h2>
+  <p id="note"></p>
+  <button class="main" id="again">Jugar otra vez</button>
+</dialog>
+
+<script type="module">
+/* ============================================================
+   Constantes
+   ============================================================ */
+const SDK = "https://www.gstatic.com/firebasejs/12.6.0/";
+const ROLES = ["novia", "yo"];
+const NAMES = { novia: CONFIG.nameNovia, yo: CONFIG.nameYo };
+const ITEMS = { te: { e: "🍵", n: "Té" }, cafe: { e: "☕", n: "Café" }, dona: { e: "🍩", n: "Dona" } };
+const EMOTES = ["❤️", "☕", "🍓", "✨"];
+const GOAL = Math.max(1, CONFIG.goalHearts | 0);
+const SEND_MS = 55;          // con el redondeo a frames quedan ~15-18 envíos por segundo
+const BEAT_MS = 4000;        // latido de presencia
+const STALE_MS = 14000;      // sin latido en este lapso = ausente
+const LERP_DELAY = 130;      // retraso de interpolación del otro jugador
+const COMBO_MS = 8000;
+const EMOTE_MS = 2600;
+const RULES = `{ "rules": { "rooms": { "$room": {
+  ".read": "$room.length >= 4 && $room.length <= 24",
+  ".write": "$room.length >= 4 && $room.length <= 24",
+  "players": { "$role": { ".validate": "$role === 'novia' || $role === 'yo'" } }
+} } } }`;
+
+const $ = id => document.getElementById(id);
+const other = role => (role === "novia" ? "yo" : "novia");
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const cleanRoom = s => String(s || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+/* ============================================================
+   Reglas del café (funciones puras; corren dentro de la transacción)
+   ============================================================ */
+function newOrder(prev) {
+  const ids = Object.keys(ITEMS), pick = () => ids[Math.floor(Math.random() * ids.length)];
+  const key = o => o.map(i => i.item).sort().join();
+  let next;
+  do next = [pick(), pick()].map(item => ({ item, by: "", at: 0 })); while (prev && key(prev) === key(next));
+  return next;
+}
+const freshCafe = () => ({ order: newOrder(), counter: ["", "", "", ""], hearts: 0, lastDeliverAt: 0, lastCombo: false, rev: 0, ops: {} });
+
+function normalizeCafe(raw) {
+  if (!raw) return freshCafe();
+  const c = JSON.parse(JSON.stringify(raw));
+  const order = Object.values(c.order || {}).filter(o => o && ITEMS[o.item]);
+  return {
+    order: order.length === 2 ? order.map(o => ({ item: o.item, by: o.by || "", at: o.at || 0 })) : newOrder(),
+    counter: [0, 1, 2, 3].map(i => (c.counter && ITEMS[c.counter[i]] ? c.counter[i] : "")),
+    hearts: c.hearts || 0, lastDeliverAt: c.lastDeliverAt || 0, lastCombo: !!c.lastCombo,
+    rev: c.rev || 0, ops: c.ops || {}
+  };
+}
+
+/* Cada operación devuelve { ok, got } o { ok:false, why } y modifica `c`. */
+const Ops = {
+  put: (item, slot) => c => {
+    const free = [0, 1, 2, 3].filter(i => !c.counter[i]).sort((a, b) => Math.abs(a - slot) - Math.abs(b - slot));
+    const i = free.length ? free[0] : slot;       // barra llena: intercambia
+    const got = c.counter[i];
+    c.counter[i] = item;
+    return { ok: true, got };
+  },
+  take: (item, slot) => c => {
+    if (c.counter[slot] !== item) return { ok: false, why: "Tu pareja lo tomó primero" };
+    c.counter[slot] = "";
+    return { ok: true, got: item };
+  },
+  deliver: (item, role, now) => c => {
+    if (c.hearts >= GOAL) return { ok: false, why: "¡Ya completaron todos los pedidos!" };
+    const line = c.order.find(o => !o.by && o.item === item);
+    if (!line) return { ok: false, why: "Eso no está en el pedido. Puedes dejarlo en la barra" };
+    line.by = role; line.at = now; c.lastDeliverAt = now;
+    if (c.order.every(o => o.by)) {
+      const [a, b] = c.order;
+      c.lastCombo = a.by !== b.by && Math.abs(a.at - b.at) <= COMBO_MS;
+      c.hearts++;
+      c.order = newOrder(c.order);
+    }
+    return { ok: true, got: "" };
+  },
+  reset: onlyIfDone => c => {
+    if (onlyIfDone && c.hearts < GOAL) return { ok: false, why: "" };
+    const { ops, rev } = c;
+    Object.assign(c, freshCafe(), { ops, rev });
+    return { ok: true, got: "" };
+  }
+};
+
+/* ============================================================
+   Transporte: Firebase Realtime Database (único)
+   ============================================================ */
+class FirebaseRealtimeAdapter {
+  constructor(cfg) { this.cfg = cfg; this.connected = false; this.offset = 0; this.waiters = []; this.onConnection = () => {}; }
+
+  static missing(cfg) {
+    const miss = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"].filter(k => !String(cfg?.[k] || "").trim());
+    if (!miss.includes("databaseURL") && !/^https?:\/\//.test(cfg.databaseURL)) miss.push("databaseURL (debe empezar con https://)");
+    return miss;
+  }
+
+  async init() {
+    const [app, db] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-database.js")]);
+    this.f = db;
+    db.forceWebSockets();        // sin caer a long-polling: a 15 Hz se sentiría con mucho retraso
+    this.db = db.getDatabase(app.initializeApp(this.cfg));
+    db.onValue(db.ref(this.db, ".info/serverTimeOffset"), s => { this.offset = s.val() || 0; });
+    db.onValue(db.ref(this.db, ".info/connected"), s => {
+      this.connected = !!s.val();
+      if (this.connected) this.waiters.splice(0).forEach(go => go());
+      this.onConnection(this.connected);
+    });
+    addEventListener("offline", () => db.goOffline(this.db));
+    addEventListener("online", () => db.goOnline(this.db));
+  }
+
+  now() { return Date.now() + this.offset; }
+  ref(room, path) { return this.f.ref(this.db, `rooms/${room}/${path}`); }
+  whenConnected() { return this.connected ? Promise.resolve() : new Promise(go => this.waiters.push(go)); }
+  reconnect() { this.f.goOffline(this.db); this.f.goOnline(this.db); }
+  watch(room, path, cb, onError) { return this.f.onValue(this.ref(room, path), s => cb(s.val()), onError); }
+
+  /* Ocupa players/{role} de forma atómica: falla si otro dispositivo lo está usando. */
+  async claim(room, role, sid, build) {
+    const ref = this.ref(room, "players/" + role);
+    let player = null;
+    const r = await this.f.runTransaction(ref, cur => {
+      player = null;
+      if (cur && cur.sid !== sid && this.now() - (cur.lastSeen || 0) < STALE_MS) return undefined;
+      player = { ...build(cur), sid, lastSeen: this.now() };
+      return player;
+    }, { applyLocally: false });
+    if (!r.committed) return null;
+    await this.f.onDisconnect(ref).update({ lastSeen: 0 });
+    return player;
+  }
+
+  updatePlayer(room, role, patch) { return this.f.update(this.ref(room, "players/" + role), patch); }
+  beat(room, role) { return this.updatePlayer(room, role, { lastSeen: this.f.serverTimestamp() }); }
+  async release(room, role, markGone) {
+    const ref = this.ref(room, "players/" + role);
+    this.f.onDisconnect(ref).cancel().catch(() => {});
+    if (markGone) await this.f.update(ref, { lastSeen: 0, holding: "", emote: "", emoteUntil: 0 }).catch(() => {});
+  }
+
+  ensureCafe(room) {
+    return this.f.runTransaction(this.ref(room, "cafe"), cur => (cur ? undefined : freshCafe()), { applyLocally: false });
+  }
+
+  /* Transacción idempotente: cada acción lleva un id guardado en cafe/ops/{role}.
+     Si el Wi-Fi cae justo al confirmar, se reintenta sin aplicar dos veces. */
+  async cafeOp(room, role, mutate) {
+    const id = uid(), ref = this.ref(room, "cafe");
+    for (;;) {
+      await this.whenConnected();
+      let out;
+      try {
+        await this.f.runTransaction(ref, cur => {
+          const c = normalizeCafe(cur), done = c.ops[role];
+          if (done && done.id === id) { out = { ok: true, got: done.got || "" }; return undefined; }
+          out = mutate(c);
+          if (!out.ok) return undefined;
+          c.ops[role] = { id, got: out.got };
+          c.rev++;
+          return c;
+        }, { applyLocally: false });
+        return out;
+      } catch (e) {
+        if (!/disconnect|maxretry/i.test(`${e?.code} ${e?.message}`)) throw e;
+        await new Promise(go => setTimeout(go, 250));
+      }
+    }
+  }
+}
+
+/* ============================================================
+   Estado del cliente
+   ============================================================ */
+let sid = null;
+try { sid = sessionStorage.getItem("cafe-sid"); if (!sid) sessionStorage.setItem("cafe-sid", sid = uid()); } catch { sid = uid(); }
+
+let net = null, session = null, cafe = null, busy = false, everConnected = false;
+let me = null, mate = null, roomPlayers = {}, unwatchLobby = null;
+const keys = new Set();
+let stick = null, particles = [];
+
+const SPAWN = { novia: { x: 230, y: 480 }, yo: { x: 730, y: 480 } };
+const canSend = () => !!(net?.connected && session?.claimed);
+const isOnline = p => !!p?.lastSeen && net.now() - p.lastSeen < STALE_MS;
+const publicMe = () => ({ x: Math.round(me.x), y: Math.round(me.y), holding: me.holding, emote: me.emote, emoteUntil: me.emoteUntil });
+
+function readPlayer(p, role) {
+  return {
+    x: Number.isFinite(p?.x) ? clamp(p.x, 45, 915) : SPAWN[role].x,
+    y: Number.isFinite(p?.y) ? clamp(p.y, 258, 520) : SPAWN[role].y,
+    holding: ITEMS[p?.holding] ? p.holding : "",
+    emote: EMOTES.includes(p?.emote) ? p.emote : "",
+    emoteUntil: p?.emoteUntil || 0
+  };
+}
+
+function push(patch) {
+  if (canSend()) net.updatePlayer(session.room, session.role, patch).catch(fail);
+}
+function fail(e) {
+  console.error(e);
+  if (/permission/i.test(`${e?.code} ${e?.message}`)) {
+    backToLobby("Firebase rechazó el acceso. Revisa que las reglas de Realtime Database estén publicadas.");
+  }
+}
+
+/* ============================================================
+   Sesión: entrar, ocupar rol, reconectar, salir
+   ============================================================ */
+function enterRoom(room, role) {
+  unwatchLobby?.(); unwatchLobby = null;
+  session = { room, role, claimed: false, claiming: false, first: true, unsubs: [], beatAt: 0 };
+  me = { ...readPlayer(null, role), face: role === "novia" ? 1 : -1, moving: false, sentX: 0, sentY: 0, sentAt: 0 };
+  mate = null; cafe = null; busy = false; particles = [];
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({ room, role });
+  try { history.replaceState(null, "", url); } catch { /* file:// */ }
+  $("room").textContent = room;
+  $("lobby").hidden = true;
+  $("lobbyMsg").textContent = "";
+  document.activeElement?.blur?.();
+  resize(); renderHud();
+  claimRole();
+}
+
+async function claimRole() {
+  const s = session;
+  if (!s || s.claiming || !net.connected) return;
+  s.claiming = true;
+  let player, epoch = s.epoch;
+  try {
+    player = await net.claim(s.room, s.role, sid, cur => (s.first ? readPlayer(cur, s.role) : publicMe()));
+  } catch (e) {
+    s.claiming = false;
+    if (session !== s) return;
+    if (/disconnect|maxretry/i.test(`${e?.code} ${e?.message}`)) { setTimeout(claimRole, 400); return; }
+    return fail(e);
+  }
+  s.claiming = false;
+  if (session !== s) { if (player) net.release(s.room, s.role, true); return; }
+  if (!player) return backToLobby(`${NAMES[s.role]} ya está jugando en otro dispositivo. Elige al otro gatito o espera unos segundos.`);
+  if (epoch !== s.epoch) { claimRole(); return; }
+  s.claimed = true; s.beatAt = 0;
+  if (s.first) {
+    s.first = false;
+    Object.assign(me, readPlayer(player, s.role));
+    s.unsubs.push(
+      net.watch(s.room, "players/" + other(s.role), onMate, fail),
+      net.watch(s.room, "players/" + s.role, onSelf, fail),
+      net.watch(s.room, "cafe", onCafe, fail)
+    );
+  } else {
+    push(publicMe());    // lo que cambió mientras se confirmaba la reconexión
+  }
+  renderHud();
+}
+
+function onConnection(on) {
+  if (on) everConnected = true;
+  if (session) { session.epoch = (session.epoch || 0) + 1; session.claimed = false; if (on) claimRole(); }
+  renderHud(); renderLobby();
+}
+
+function onSelf(p) {
+  if (!session?.claimed || !p) return;
+  if (p.sid && p.sid !== sid) return backToLobby(`${NAMES[session.role]} se abrió en otro dispositivo.`, false);
+  if (p.lastSeen === 0) beat();   // llegó tarde el aviso de una conexión anterior
+}
+
+function onMate(p) {
+  if (!p) { mate = null; return renderHud(); }
+  const next = readPlayer(p, other(session.role)), t = performance.now();
+  if (!mate) mate = { ...next, buf: [{ t, x: next.x, y: next.y }], face: session.role === "novia" ? -1 : 1, moving: false };
+  const last = mate.buf[mate.buf.length - 1];
+  if (last.x !== next.x || last.y !== next.y) {
+    if (t - last.t > 200) mate.buf.push({ t: t - 66, x: last.x, y: last.y });  // estaba quieto
+    mate.buf.push({ t, x: next.x, y: next.y });
+    if (mate.buf.length > 30) mate.buf.splice(0, mate.buf.length - 30);
+  }
+  mate.holding = next.holding; mate.emote = next.emote; mate.emoteUntil = next.emoteUntil; mate.lastSeen = p.lastSeen;
+  renderHud();
+}
+
+function onCafe(raw) {
+  if (!raw) { cafe = null; net.ensureCafe(session.room).catch(e => { if (!/disconnect/i.test(e?.message)) fail(e); }); return; }
+  const prev = cafe;
+  cafe = normalizeCafe(raw);
+  if (prev && cafe.hearts > prev.hearts) {
+    burst(810, 150, cafe.lastCombo ? 26 : 12);
+    toast(cafe.lastCombo ? "¡Combo de pareja! ❤️ +1" : "Pedido completo ❤️ +1", true);
+  } else if (prev && cafe.hearts < prev.hearts) {
+    me.holding = ""; push({ holding: "" });
+    toast("Sala reiniciada. ¡A cocinar!");
+  }
+  if (cafe.hearts >= GOAL) openFinal(); else if ($("final").open) $("final").close();
+  renderHud();
+}
+
+function backToLobby(msg = "", markGone = true) {
+  const s = session;
+  session = null; cafe = null; mate = null; busy = false;
+  if (s) {
+    s.unsubs.forEach(off => off());
+    if (s.claimed) net.release(s.room, s.role, markGone);
+    $("roomInput").value = s.room;
+    document.querySelector(`input[name=role][value=${msg && s.claimed === false ? other(s.role) : s.role}]`).checked = true;
+  }
+  keys.clear(); stick = null;
+  if ($("final").open) $("final").close();
+  $("lobby").hidden = false;
+  $("lobbyMsg").textContent = msg;
+  watchLobby();
+}
+
+function watchLobby() {
+  unwatchLobby?.(); unwatchLobby = null; roomPlayers = {};
+  const room = cleanRoom($("roomInput").value);
+  if (net?.f && room.length >= 4) {
+    unwatchLobby = net.watch(room, "players", v => { roomPlayers = v || {}; renderLobby(); }, e => {
+      console.error(e);
+      $("lobbyMsg").textContent = "Firebase rechazó el acceso. Revisa que las reglas de Realtime Database estén publicadas.";
+    });
+  }
+  renderLobby();
+}
+
+function beat() {
+  if (!canSend()) return;
+  const s = session, t = performance.now();
+  if (s.beatAt) {                       // el latido anterior sigue sin respuesta
+    if (t - s.beatAt > 11000) { s.beatAt = 0; net.reconnect(); }
+    return;
+  }
+  s.beatAt = t;
+  net.beat(s.room, s.role).then(() => { s.beatAt = 0; }, fail);
+}
+
+/* ============================================================
+   Acciones
+   ============================================================ */
+const STATIONS = [{ item: "te", x: 90 }, { item: "cafe", x: 185 }, { item: "dona", x: 280 }];
+const SLOTS = [370, 443, 517, 590];
+const BAR = { x1: 296, x2: 664, y1: 328, y2: 432 };   // zona sólida (posición de los pies)
+const DELIVER = { x1: 715, x2: 905, y: 312 };
+
+function findTarget() {
+  if (!me || !cafe) return null;
+  const { x, y, holding } = me;
+  const dx = Math.max(BAR.x1 - x, 0, x - BAR.x2), dy = Math.max(BAR.y1 - y, 0, y - BAR.y2);
+  if (Math.hypot(dx, dy) < 26) {
+    const near = SLOTS.map((sx, i) => i).sort((a, b) => Math.abs(SLOTS[a] - x) - Math.abs(SLOTS[b] - x));
+    if (holding) {
+      const free = near.find(i => !cafe.counter[i]);
+      const slot = free ?? near[0];
+      return { kind: "put", slot, px: SLOTS[slot], py: 292, label: free === undefined ? `Cambiar por ${ITEMS[cafe.counter[slot]].e}` : `Dejar ${ITEMS[holding].e} en la barra` };
+    }
+    const slot = near.find(i => cafe.counter[i]);
+    if (slot === undefined) return null;
+    return { kind: "take", slot, item: cafe.counter[slot], px: SLOTS[slot], py: 292, label: `Tomar ${ITEMS[cafe.counter[slot]].e} de la barra` };
+  }
+  if (y < 312) {
+    const s = STATIONS.find(s => Math.abs(s.x - x) < 47.5);
+    if (s) return { kind: "make", item: s.item, px: s.x, py: 116, label: holding === s.item ? `Guardar ${ITEMS[s.item].e}` : `Preparar ${ITEMS[s.item].e}` };
+  }
+  if (holding && x > DELIVER.x1 && x < DELIVER.x2 && y < DELIVER.y) return { kind: "deliver", px: 762, py: 140, label: `Entregar ${ITEMS[holding].e}` };
+  return null;
+}
+
+async function interact() {
+  if (!session || busy) return;
+  if (!canSend()) return toast("Sin conexión. En cuanto vuelva, seguimos");
+  const s = session, t = findTarget();
+  if (!t) return toast(me.holding ? "Acércate a la barra o a Entregar" : "Acércate a Preparar o a la barra");
+  if (t.kind === "make") {
+    me.holding = me.holding === t.item ? "" : t.item;
+    return push({ holding: me.holding });
+  }
+  const op = t.kind === "put" ? Ops.put(me.holding, t.slot)
+    : t.kind === "take" ? Ops.take(t.item, t.slot)
+    : Ops.deliver(me.holding, s.role, net.now());
+  busy = true;
+  try {
+    const r = await net.cafeOp(s.room, s.role, op);
+    if (session !== s) return;
+    if (r.ok) { me.holding = r.got; push({ holding: me.holding }); } else if (r.why) toast(r.why);
+  } catch (e) {
+    if (session === s) fail(e);
+  } finally {
+    if (session === s) busy = false;
+  }
+}
+
+function sendEmote(i) {
+  if (!session || !me) return;
+  me.emote = EMOTES[i]; me.emoteUntil = net.now() + EMOTE_MS;
+  push({ emote: me.emote, emoteUntil: me.emoteUntil });
+}
+
+async function resetRoom(onlyIfDone) {
+  if (!canSend()) return toast("Sin conexión. En cuanto vuelva, seguimos");
+  const s = session;
+  try {
+    const r = await net.cafeOp(s.room, s.role, Ops.reset(onlyIfDone));
+    if (session === s && r.ok && me.holding) { me.holding = ""; push({ holding: "" }); }
+  } catch (e) { if (session === s) fail(e); }
+}
+
+/* ============================================================
+   Interfaz
+   ============================================================ */
+let toastTimer;
+function toast(text, love = false) {
+  const el = $("toast");
+  el.textContent = text; el.className = love ? "show love" : "show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = love ? "love" : ""; }, love ? 3200 : 2400);
+}
+
+function renderHud() {
+  if (!session) return;
+  let text, cls;
+  if (!net.connected) { text = everConnected ? "Reconectando…" : "Conectando…"; cls = "off"; }
+  else if (!session.claimed) { text = "Entrando…"; cls = ""; }
+  else if (isOnline(mate)) { text = "Conectado"; cls = "on"; }
+  else { text = "Esperando a tu pareja..."; cls = ""; }
+  if ($("status").textContent !== text) $("status").textContent = text;
+  $("dot").className = "dot " + cls;
+  $("hearts").textContent = `${cafe ? cafe.hearts : 0} / ${GOAL}`;
+}
+
+function renderLobby() {
+  if ($("lobby").hidden) return;
+  for (const r of ROLES) {
+    const p = roomPlayers[r];
+    document.querySelector(`[data-busy=${r}]`).textContent = !net?.connected ? "" : isOnline(p) && p.sid !== sid ? "Jugando ahora" : "Libre";
+  }
+}
+
+function openFinal() {
+  const d = $("final");
+  if (d.open) return;
+  keys.clear(); stick = null;
+  d.showModal(); d.focus();       // el foco no cae en el botón: evita reiniciar con Espacio
+  const c = $("finalCats"), g = fit(c, 300, 130);
+  drawCat(g, "novia", 100, 118, { face: 1, t: 0 });
+  drawCat(g, "yo", 200, 118, { face: -1, t: 0 });
+  emoji(g, "❤️", 150, 26, 30);
+}
+
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch { prompt("Copia este texto:", text); }
+}
+
+function copyLink() {
+  if (location.protocol === "file:") return toast("Primero publica el juego: este link solo abre en tu computadora");
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({ room: session.room, role: other(session.role) }); url.hash = "";
+  copyText(url.href, `Link copiado. Envíaselo a ${NAMES[other(session.role)]}`);
+}
+
+/* pointerdown permite tocar botones mientras otro dedo mueve al gatito */
+function onPress(el, fn) {
+  el.addEventListener("pointerdown", e => { if (e.button === 0) { e.preventDefault(); fn(); } });
+  el.addEventListener("click", e => { if (e.detail === 0) fn(); });   // teclado
+}
+
+function bindUi() {
+  for (const r of ROLES) {
+    document.querySelector(`[data-name=${r}]`).textContent = NAMES[r];
+    drawCat(fit(document.querySelector(`[data-cat=${r}]`), 150, 104), r, r === "novia" ? 83 : 67, 96, { face: r === "novia" ? 1 : -1, t: 0 });
+  }
+  $("finalTitle").textContent = `¡${GOAL} pedidos juntos!`;
+  $("note").textContent = CONFIG.loveNote;
+  $("rules").textContent = RULES;
+  $("help").textContent = matchMedia("(pointer: coarse)").matches
+    ? "Arrastra el dedo sobre el café para moverte"
+    : "WASD o flechas: moverte · E o espacio: interactuar · 1-4: emotes";
+
+  EMOTES.forEach((e, i) => {
+    const b = document.createElement("button");
+    b.textContent = e; b.title = `Tecla ${i + 1}`; b.setAttribute("aria-label", `Emote ${e}`);
+    onPress(b, () => sendEmote(i));
+    $("emotes").append(b);
+  });
+  onPress($("action"), interact);
+  $("copy").onclick = copyLink;
+  $("copyRules").onclick = () => copyText(RULES, "Reglas copiadas").then(() => { $("copyRules").textContent = "Reglas copiadas"; });
+  $("leave").onclick = () => backToLobby();
+  $("again").onclick = () => resetRoom(true);
+  let armed = 0;
+  $("reset").onclick = () => {
+    clearTimeout(armed);
+    if ($("reset").dataset.armed) { delete $("reset").dataset.armed; $("reset").textContent = "Reiniciar sala"; resetRoom(false); return; }
+    $("reset").dataset.armed = "1"; $("reset").textContent = "¿Seguro? Toca otra vez";
+    armed = setTimeout(() => { delete $("reset").dataset.armed; $("reset").textContent = "Reiniciar sala"; }, 3500);
+  };
+  document.querySelectorAll("#header button").forEach(b => b.addEventListener("click", e => { if (e.detail) b.blur(); }));
+
+  let debounce;
+  $("roomInput").oninput = () => { clearTimeout(debounce); debounce = setTimeout(watchLobby, 350); };
+  $("lobbyForm").onsubmit = e => {
+    e.preventDefault();
+    const room = cleanRoom($("roomInput").value);
+    $("roomInput").value = room;
+    if (room.length < 4) { $("lobbyMsg").textContent = "El código necesita al menos 4 letras o números."; return; }
+    if (net?.f) enterRoom(room, new FormData(e.target).get("role"));
+  };
+
+  /* Teclado */
+  const MOVE = { KeyW: "u", ArrowUp: "u", KeyS: "d", ArrowDown: "d", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r" };
+  addEventListener("keydown", e => {
+    if (!session || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); return; }
+    if (e.code === "Space" && document.activeElement?.tagName === "BUTTON") return;
+    if (e.code === "KeyE" || e.code === "Space") { e.preventDefault(); if (!e.repeat) interact(); return; }
+    const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+    if (n && !e.repeat) sendEmote(n[1] - 1);
+  });
+  addEventListener("keyup", e => keys.delete(e.code));
+  addEventListener("blur", () => { keys.clear(); stick = null; });
+
+  /* Joystick flotante sobre el canvas */
+  const cv = $("game");
+  const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+  cv.addEventListener("pointerdown", e => {
+    if (stick) return;
+    const p = at(e); stick = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", e => { if (stick?.id === e.pointerId) Object.assign(stick, at(e)); });
+  for (const ev of ["pointerup", "pointercancel"]) cv.addEventListener(ev, e => { if (stick?.id === e.pointerId) stick = null; });
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+
+  bindUi.dir = () => {
+    let x = 0, y = 0;
+    for (const k of keys) { const d = MOVE[k]; if (d === "l") x = -1; if (d === "u") y = -1; }
+    for (const k of keys) { const d = MOVE[k]; if (d === "r") x += 1; if (d === "d") y += 1; }
+    if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy, l = Math.hypot(dx, dy); if (l > 14) { x = dx / l; y = dy / l; } }
+    const l = Math.hypot(x, y);
+    return l ? { x: x / l, y: y / l } : { x: 0, y: 0 };
+  };
+}
+
+/* ============================================================
+   Dibujo
+   ============================================================ */
+const W = 960, H = 540, INK = "#5A4336";
+const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif';
+const canvas = $("game"), ctx = canvas.getContext("2d");
+const bg = document.createElement("canvas");
+
+function fit(c, w, h) {
+  const k = Math.min(3, (devicePixelRatio || 1) * 1.5);
+  c.width = w * k; c.height = h * k;
+  const g = c.getContext("2d"); g.scale(k, k);
+  return g;
+}
+function resize() {
+  const w = canvas.clientWidth;
+  if (!w) return;
+  const pw = Math.round(w * Math.min(2, devicePixelRatio || 1));
+  if (canvas.width === pw) return;
+  canvas.width = bg.width = pw; canvas.height = bg.height = Math.round(pw * H / W);
+  const g = bg.getContext("2d");
+  g.setTransform(pw / W, 0, 0, pw / W, 0, 0);
+  drawRoom(g);
+}
+function rr(g, x, y, w, h, r, fill, lw = 3) {
+  g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
+}
+function oval(g, x, y, rx, ry, fill, lw = 0, rot = 0) {
+  g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  g.fillStyle = fill; g.fill();
+  if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
+}
+function text(g, s, x, y, size, color = INK) {
+  g.font = `700 ${size}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = color; g.fillText(s, x, y);
+}
+function emoji(g, s, x, y, size) {
+  g.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(s, x, y);
+}
+function heart(g, x, y, s, fill) {
+  g.beginPath(); g.moveTo(x, y + s * .9);
+  g.bezierCurveTo(x - s * 1.5, y - s * .1, x - s * .8, y - s * 1.1, x, y - s * .35);
+  g.bezierCurveTo(x + s * .8, y - s * 1.1, x + s * 1.5, y - s * .1, x, y + s * .9);
+  g.fillStyle = fill; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.lineJoin = "round"; g.stroke();
+}
+
+/* ---------- Escenario ---------- */
+function counterBlock(g, x, w, front) {
+  rr(g, x, 180, w, 60, 10, front);
+  rr(g, x - 6, 160, w + 12, 32, 12, "#FFFDF9");
+}
+function drawRoom(g) {
+  g.fillStyle = "#FFF7EE"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#FCEDDF"; for (let x = 0; x < W; x += 48) g.fillRect(x, 0, 24, 200);
+  // piso de madera
+  g.fillStyle = "#F3E0CB"; g.fillRect(0, 200, W, H - 200);
+  g.strokeStyle = "#E6C7A8"; g.lineWidth = 2;
+  for (let r = 0, y = 200; y < H; y += 44, r++) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+    for (let x = (r % 2) * 90 + 40; x < W; x += 180) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 44); g.stroke(); }
+  }
+  g.fillStyle = INK; g.fillRect(0, 197, W, 3);
+  // alfombra
+  oval(g, 480, 436, 268, 82, "#F7C6D0"); oval(g, 480, 436, 244, 70, "#FBDDE3");
+  // ventana
+  rr(g, 392, 66, 138, 100, 16, "#E3EEF0");
+  g.save(); g.beginPath(); g.roundRect(394, 68, 134, 96, 14); g.clip();
+  oval(g, 500, 92, 13, 13, "#FFE3A8"); oval(g, 420, 168, 60, 32, "#CBDDBF"); oval(g, 505, 172, 58, 32, "#B9D2AE");
+  oval(g, 428, 94, 17, 7, "#FFFDF9"); oval(g, 442, 90, 13, 8, "#FFFDF9");
+  g.restore();
+  g.fillStyle = INK; g.fillRect(459.5, 66, 3, 100);
+  rr(g, 382, 162, 158, 10, 5, "#E6C7A8");
+  // letrero
+  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(140, 56); g.lineTo(140, 76); g.moveTo(230, 56); g.lineTo(230, 76); g.stroke();
+  rr(g, 118, 74, 134, 32, 10, "#E6C7A8"); text(g, "Preparar", 185, 91, 18);
+  // mesón de preparación
+  counterBlock(g, 40, 290, "#E6C7A8");
+  for (const s of STATIONS) {
+    oval(g, s.x, 172, 31, 8, "#F7C6D0", 2.5);
+    emoji(g, ITEMS[s.item].e, s.x, 151, 42);
+    text(g, ITEMS[s.item].n, s.x, 216, 17);
+  }
+  // plantas en las esquinas
+  for (const x of [34, 926]) {
+    for (const [dx, dy, a] of [[-12, -34, -.5], [12, -34, .5], [0, -44, 0]]) oval(g, x + dx, 500 + dy, 9, 20, "#A9C9A0", 2.5, a);
+    rr(g, x - 16, 484, 32, 32, 8, "#F7C6D0");
+  }
+}
+
+function drawGarland(g) {
+  const at = t => [40 + 880 * t, 20 + 20 * Math.sin(Math.PI * t)];
+  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 30; i++) g.lineTo(...at(i / 30)); g.stroke();
+  const shown = Math.min(GOAL, 24), done = Math.round((cafe?.hearts || 0) / GOAL * shown);
+  for (let i = 0; i < shown; i++) {
+    const [x, y] = at((i + .5) / shown);
+    heart(g, x, y + 8, Math.min(12, 200 / shown), i < done ? "#E98BA0" : "#FFFDF9");
+  }
+}
+
+function drawCustomer(g, t) {
+  const n = cafe ? cafe.hearts : 0, fur = ["#FFFDF9", "#F3D9BF", "#E9DDE6"][n % 3];
+  const bob = calm.matches ? 0 : Math.sin(t / 500) * 1.5;
+  g.save(); g.translate(822, 172 + bob);
+  for (const d of [-1, 1]) { oval(g, d * 13, -78, 9, 25, fur, 3, d * .16); oval(g, d * 13, -76, 4, 16, "#F7C6D0", 0, d * .16); }
+  oval(g, 0, -4, 34, 30, fur, 3); oval(g, 0, -38, 31, 27, fur, 3);
+  oval(g, -11, -40, 2.8, 3.6, INK); oval(g, 11, -40, 2.8, 3.6, INK);
+  oval(g, -19, -32, 5.5, 3.5, "#F7C6D0"); oval(g, 19, -32, 5.5, 3.5, "#F7C6D0");
+  g.strokeStyle = INK; g.lineWidth = 2.2; g.lineCap = "round";
+  g.beginPath(); g.arc(-3.5, -33, 3.5, 0, Math.PI); g.arc(3.5, -33, 3.5, Math.PI, 0, true); g.stroke();
+  g.restore();
+  counterBlock(g, 722, 176, "#F7C6D0"); text(g, "Entregar", 810, 217, 19);
+  if (!cafe) return;
+  // globo con el pedido
+  g.beginPath(); g.moveTo(724, 92); g.lineTo(770, 112); g.lineTo(724, 116); g.closePath();
+  g.fillStyle = "#FFFDF9"; g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = "round"; g.stroke(); g.fill();
+  rr(g, 580, 62, 148, 78, 20, "#FFFDF9");
+  g.fillStyle = "#FFFDF9"; g.fillRect(722, 95, 8, 19);
+  cafe.order.forEach((o, i) => {
+    const x = 619 + i * 70;
+    g.globalAlpha = o.by ? .35 : 1; emoji(g, ITEMS[o.item].e, x, 103, 42); g.globalAlpha = 1;
+    if (o.by) {
+      oval(g, x + 15, 121, 11, 11, "#8DB58A", 2.5);
+      g.strokeStyle = "#FFFDF9"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(x + 10, 121); g.lineTo(x + 14, 125); g.lineTo(x + 20, 117); g.stroke();
+    }
+  });
+}
+
+function drawBar(g) {
+  oval(g, 480, 404, 172, 9, "rgba(90,67,54,.13)");
+  rr(g, 322, 350, 316, 52, 10, "#E6C7A8");
+  rr(g, 314, 318, 332, 42, 14, "#FFFDF9");
+  text(g, "Barra compartida", 480, 382, 18);
+  SLOTS.forEach((x, i) => {
+    oval(g, x, 342, 25, 7, "#FCEDDF", 2);
+    if (cafe?.counter[i]) emoji(g, ITEMS[cafe.counter[i]].e, x, 325, 36);
+  });
+}
+
+/* ---------- Gatitos (vectoriales, origen en los pies) ---------- */
+const BODY = new Path2D("M-41 -10C-50 -31 -47 -53 -36 -62L-32 -77Q-30 -82 -26 -78L-15 -69Q0 -72 15 -69L26 -78Q30 -82 32 -77L36 -62C47 -53 50 -31 41 -10Q38 -1 27 -1L-27 -1Q-38 -1 -41 -10Z");
+const LOOK = {
+  novia: { fur: "#CFCAC6", mark: "#9A918B", belly: "#DDD9D5" },
+  yo: { fur: "#85766D", mark: "#6A5B53", belly: "#F3E6D8" }
+};
+function drawCat(g, role, x, y, { face = 1, t = 0, moving = false, holding = "" }) {
+  const L = LOOK[role], w = moving ? t / 85 : 0;
+  g.save(); g.translate(x, y);
+  oval(g, 0, 0, 42, 8, "rgba(90,67,54,.16)");
+  g.translate(0, moving ? -Math.abs(Math.sin(w)) * 4 : 0);
+  g.scale(face, 1);
+  g.lineCap = "round"; g.lineJoin = "round";
+  // cola
+  const sway = calm.matches ? 0 : Math.sin(t / 420) * 4;
+  const tail = new Path2D(`M-34 -14C-56 -10 -64 -26 ${-58 + sway} -46`);
+  g.strokeStyle = INK; g.lineWidth = 18; g.stroke(tail);
+  g.strokeStyle = L.fur; g.lineWidth = 12; g.stroke(tail);
+  g.lineCap = "butt"; g.strokeStyle = L.mark; g.setLineDash([5, 8]); g.lineDashOffset = -10; g.stroke(tail);
+  g.setLineDash([]); g.lineDashOffset = 0; g.lineCap = "round";
+  // patitas
+  for (const d of [-1, 1]) oval(g, d * 20, -2 + (moving ? Math.max(0, Math.sin(w) * d) * -5 : 0), 11, 6.5, L.fur, 3);
+  // cuerpo
+  g.fillStyle = L.fur; g.fill(BODY);
+  g.save(); g.clip(BODY);
+  if (role === "yo") {
+    oval(g, 3, -6, 27, 25, L.belly);
+  } else {
+    oval(g, 3, -4, 25, 19, L.belly);
+    g.strokeStyle = L.mark; g.lineWidth = 5;
+    for (const yy of [-33, -21]) { g.beginPath(); g.moveTo(-48, yy); g.lineTo(-35, yy + 1); g.moveTo(48, yy); g.lineTo(38, yy + 1); g.stroke(); }
+  }
+  g.strokeStyle = L.mark; g.lineWidth = 5;     // rayitas de la frente
+  for (const [sx, len] of [[-8, 9], [2, 13], [12, 9]]) { g.beginPath(); g.moveTo(sx, -72); g.lineTo(sx, -71 + len); g.stroke(); }
+  g.restore();
+  g.strokeStyle = INK; g.lineWidth = 3; g.stroke(BODY);
+  // orejas
+  g.fillStyle = "#F7C6D0";
+  for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 28, -73); g.lineTo(d * 31, -63); g.lineTo(d * 21, -67); g.closePath(); g.fill(); }
+  // cara, girada un poco hacia donde camina
+  g.translate(4, 0);
+  oval(g, -25, -39, 6.5, 4, "#F4AFBD"); oval(g, 25, -39, 6.5, 4, "#F4AFBD");
+  g.strokeStyle = INK; g.lineWidth = 2.6;
+  if (role === "yo") {
+    for (const d of [-1, 1]) { g.beginPath(); g.arc(d * 15, -49, 5, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
+  } else {
+    for (const d of [-1, 1]) { oval(g, d * 15, -47, 3.4, 4.4, INK); oval(g, d * 15 + 1.1, -48.8, 1.2, 1.4, "#FFFDF9"); }
+  }
+  g.lineWidth = 2.3; g.strokeStyle = INK;
+  g.beginPath(); g.arc(-4, -42, 4, 0, Math.PI); g.stroke();
+  g.beginPath(); g.arc(4, -42, 4, 0, Math.PI); g.stroke();
+  g.lineWidth = 1.8;
+  g.beginPath(); for (const d of [-1, 1]) { g.moveTo(d * 35, -44); g.lineTo(d * 48, -47); g.moveTo(d * 35, -38); g.lineTo(d * 48, -36); } g.stroke();
+  // lo que lleva
+  if (holding) {
+    g.save(); g.scale(face, 1); emoji(g, ITEMS[holding].e, 0, -17, 32); g.restore();
+    oval(g, -17, -14, 7, 6, L.fur, 2.6); oval(g, 17, -14, 7, 6, L.fur, 2.6);
+  }
+  g.restore();
+}
+
+function drawTag(g, role, x, y) {
+  g.font = `700 14px ${FONT}`;
+  const w = g.measureText(NAMES[role]).width + 16;
+  rr(g, x - w / 2, y + 6, w, 20, 10, "rgba(255,253,249,.92)", 0);
+  text(g, NAMES[role], x, y + 17, 14);
+}
+function drawEmote(g, p, t) {
+  if (!p.emote || p.emoteUntil <= net.now()) return;
+  const y = p.y - 112 + (calm.matches ? 0 : Math.sin(t / 200) * 3);
+  g.beginPath(); g.moveTo(p.x - 8, y + 20); g.lineTo(p.x, y + 32); g.lineTo(p.x + 8, y + 20); g.closePath();
+  g.fillStyle = "#FFFDF9"; g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+  oval(g, p.x, y, 25, 23, "#FFFDF9", 3);
+  g.beginPath(); g.moveTo(p.x - 7, y + 19); g.lineTo(p.x, y + 30); g.lineTo(p.x + 7, y + 19); g.closePath(); g.fill();
+  emoji(g, p.emote, p.x, y + 2, 27);
+}
+function burst(x, y, n) {
+  if (calm.matches) return;
+  for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 170, s: 5 + Math.random() * 6, life: 1 });
+}
+
+/* ============================================================
+   Bucle principal
+   ============================================================ */
+function moveMe(dt) {
+  const d = document.querySelector("dialog[open]") ? { x: 0, y: 0 } : bindUi.dir();
+  me.moving = !!(d.x || d.y);
+  if (!me.moving) return;
+  const inBar = (x, y) => x > BAR.x1 && x < BAR.x2 && y > BAR.y1 && y < BAR.y2;
+  const step = 235 * dt;
+  const nx = clamp(me.x + d.x * step, 45, 915);
+  if (inBar(nx, me.y)) me.x = d.x > 0 ? BAR.x1 : BAR.x2; else me.x = nx;
+  const ny = clamp(me.y + d.y * step, 258, 520);
+  if (inBar(me.x, ny)) me.y = d.y > 0 ? BAR.y1 : BAR.y2; else me.y = ny;
+  if (Math.abs(d.x) > .2) me.face = d.x > 0 ? 1 : -1;
+}
+
+function sendMove(t) {
+  const x = Math.round(me.x), y = Math.round(me.y);
+  if (t - me.sentAt < SEND_MS || (x === me.sentX && y === me.sentY) || !canSend()) return;
+  me.sentAt = t; me.sentX = x; me.sentY = y;
+  push({ x, y });
+}
+
+function lerpMate(t) {
+  const b = mate.buf, at = t - LERP_DELAY, px = mate.x;
+  while (b.length > 2 && b[1].t <= at) b.shift();
+  const [p, q] = b;
+  let x = p.x, y = p.y;
+  if (q) { const k = clamp((at - p.t) / Math.max(1, q.t - p.t), 0, 1); x += (q.x - p.x) * k; y += (q.y - p.y) * k; }
+  mate.moving = !!q && at < b[b.length - 1].t && at > p.t;
+  mate.x = x; mate.y = y;
+  if (Math.abs(x - px) > .4) mate.face = x > px ? 1 : -1;
+}
+
+let lastT = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (!session || !me) return;
+  resize();
+  moveMe(dt); sendMove(t);
+  if (mate) lerpMate(performance.now());
+
+  const g = ctx, k = canvas.width / W;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  drawGarland(g); drawCustomer(g, t);
+
+  const layers = [{ y: 380, draw: () => drawBar(g) }, { y: me.y, draw: () => { drawCat(g, session.role, me.x, me.y, { ...me, t }); drawTag(g, session.role, me.x, me.y); } }];
+  if (mate) {
+    const r = other(session.role), on = isOnline(mate);
+    layers.push({ y: mate.y - .1, draw: () => {
+      g.globalAlpha = on ? 1 : .35;
+      drawCat(g, r, mate.x, mate.y, { ...mate, t }); drawTag(g, r, mate.x, mate.y);
+      g.globalAlpha = 1;
+    } });
+  }
+  layers.sort((a, b) => a.y - b.y).forEach(l => l.draw());
+
+  const target = findTarget();
+  if (target && !busy) {
+    const y = target.py + (calm.matches ? 0 : Math.sin(t / 180) * 3);
+    g.beginPath(); g.moveTo(target.px - 11, y - 9); g.lineTo(target.px + 11, y - 9); g.lineTo(target.px, y + 6); g.closePath();
+    g.fillStyle = "#E98BA0"; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+  }
+  const label = busy ? "Un momento…" : target ? target.label : "Interactuar";
+  if ($("action").textContent !== label) $("action").textContent = label;
+
+  drawEmote(g, me, t); if (mate && isOnline(mate)) drawEmote(g, mate, t);
+
+  particles = particles.filter(p => (p.life -= dt * .7) > 0);
+  for (const p of particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 190 * dt;
+    g.globalAlpha = Math.min(1, p.life * 2); heart(g, p.x, p.y, p.s, "#E98BA0"); g.globalAlpha = 1;
+  }
+  if (stick) {
+    const dx = stick.x - stick.ox, dy = stick.y - stick.oy, l = Math.max(1, Math.hypot(dx, dy) / 38);
+    g.globalAlpha = .55; oval(g, stick.ox, stick.oy, 46, 46, "#FFFDF9", 3); oval(g, stick.ox + dx / l, stick.oy + dy / l, 20, 20, "#F7C6D0", 3); g.globalAlpha = 1;
+  }
+}
+
+/* ============================================================
+   Arranque
+   ============================================================ */
+async function boot() {
+  bindUi();
+  const q = new URLSearchParams(location.search);
+  const room = cleanRoom(q.get("room")) || cleanRoom(CONFIG.roomDefault), role = q.get("role");
+  $("roomInput").value = room;
+  if (ROLES.includes(role)) document.querySelector(`input[name=role][value=${role}]`).checked = true;
+
+  const missing = FirebaseRealtimeAdapter.missing(CONFIG.firebase);
+  if (missing.length) {
+    $("enter").disabled = true;
+    $("lobbyMsg").textContent = "Falta configurar Firebase para poder jugar online.";
+    $("missing").textContent = missing.join(", ");
+    $("setup").addEventListener("close", () => $("setup").showModal());   // Esc no deja la página sin explicación
+    $("setup").showModal(); $("setup").focus();
+    return;
+  }
+
+  $("enter").disabled = true; $("lobbyMsg").textContent = "Conectando…";
+  net = new FirebaseRealtimeAdapter(CONFIG.firebase);
+  net.onConnection = onConnection;
+  try { await net.init(); }
+  catch (e) {
+    console.error(e);
+    $("lobbyMsg").textContent = "No se pudo cargar Firebase. Revisa tu internet y los datos de CONFIG, y recarga la página.";
+    return;
+  }
+  $("enter").disabled = false; $("lobbyMsg").textContent = "";
+  setInterval(beat, BEAT_MS);
+  setInterval(() => { renderHud(); renderLobby(); }, 1000);
+  setTimeout(() => {
+    if (everConnected) return;
+    const msg = "No hay respuesta de Firebase. Revisa tu internet y que databaseURL sea exactamente la de tu Realtime Database.";
+    if (session) toast(msg); else $("lobbyMsg").textContent = msg;
+  }, 12000);
+  addEventListener("resize", resize);
+  requestAnimationFrame(frame);
+  if (ROLES.includes(role) && room.length >= 4) enterRoom(room, role); else watchLobby();
+}
+boot();
+</script>
+</body>
+</html>
